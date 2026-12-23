@@ -1,2 +1,5 @@
-# codeaibc-mubashir418555-school-o-pro
-school-o-pro by Mubashir khan
+# school-o-pro
+
+Built by **Mubashir khan** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/mubashir418555/school-o-pro/

@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>School O Pro — School Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f1e7; --card:#fffdf8; --card2:#fff; --ink:#12262b; --muted:#64757a; --line:#e7ddcb;
+  --teal:#0b6e79; --teal2:#0e8a96; --navy:#062f36; --navy2:#0a3f47; --amber:#f0ad2e; --amber2:#ffd166;
+  --green:#1d9e75; --red:#d64545; --orange:#e8833a; --purple:#7c5cbf; --blue:#2f7fc4;
+  --shadow:0 10px 30px rgba(6,47,54,.08); --radius:16px;
+}
+body.dark{
+  --bg:#0c1a1e; --card:#12262c; --card2:#163038; --ink:#eef6f4; --muted:#9db4b8; --line:#23414a;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:38px}
+a{color:var(--teal)}
+h1,h2,h3{margin:0;line-height:1.15}
+.serif{font-family:"Fraunces",Georgia,serif}
+.muted{color:var(--muted)} .small{font-size:12.5px} .bold{font-weight:700}
+.app{display:flex;min-height:100vh}
+/* Sidebar */
+.sidebar{width:248px;flex:0 0 248px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 70%,#0d4a52 100%);color:#e8f4f2;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;z-index:60}
+.brand{padding:20px 18px 14px;display:flex;gap:12px;align-items:center}
+.brand-mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--amber),#f7c65c);display:grid;place-items:center;color:#4a3200;flex:0 0 44px;box-shadow:0 8px 18px rgba(240,173,46,.35)}
+.brand h1{font-size:19px;letter-spacing:-.02em;color:#fff}
+.brand p{margin:1px 0 0;font-size:11.5px;color:#a9c8c4;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+.nav{overflow-y:auto;padding:6px 12px 16px;flex:1}
+.nav-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7fa8a3;font-weight:800;margin:16px 8px 6px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:#cfe6e2;padding:9px 10px;border-radius:11px;font-weight:600;font-size:14px;min-height:40px}
+.nav button svg{flex:0 0 19px;opacity:.85}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button.active{background:linear-gradient(90deg,rgba(240,173,46,.22),rgba(240,173,46,.06));color:#fff;box-shadow:inset 3px 0 0 var(--amber)}
+.nav .badge{margin-left:auto;background:var(--amber);color:#4a3200;font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px}
+.side-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px;color:#a9c8c4}
+.side-foot .term{color:#fff;font-weight:700;font-size:13px}
+.scrim{display:none}
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px}
+.topbar h2{font-size:20px;letter-spacing:-.02em}
+.topbar .sub{font-size:12.5px;color:var(--muted)}
+.spacer{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.icon-btn:hover{border-color:var(--teal2);color:var(--teal)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:40px;min-width:210px;color:var(--muted);cursor:pointer;font-size:13.5px}
+.search-box kbd{margin-left:auto;background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:11px;font-family:inherit}
+.role-sel{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-weight:700;font-size:13.5px}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),var(--navy2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 40px}
+.hamb{display:none}
+.content{padding:22px;max-width:1280px;width:100%;margin:0 auto}
+.hero{background:linear-gradient(120deg,var(--navy) 0%,#0b5560 55%,#0e7c86 100%);border-radius:22px;color:#fff;padding:26px 28px;position:relative;overflow:hidden;margin-bottom:18px}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(240,173,46,.45),transparent 65%)}
+.hero::before{content:"";position:absolute;right:120px;bottom:-130px;width:240px;height:240px;border-radius:50%;border:36px solid rgba(255,255,255,.07)}
+.hero h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em;max-width:560px;position:relative;z-index:1}
+.hero p{color:#c8e4e0;max-width:540px;margin:8px 0 0;position:relative;z-index:1}
+.hero .hero-stats{display:flex;gap:26px;margin-top:18px;flex-wrap:wrap;position:relative;z-index:1}
+.hero .hero-stats b{font-size:22px;display:block}
+.hero .hero-stats span{font-size:12px;color:#a9c8c4;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:15.5px;letter-spacing:-.01em}
+.card .card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card .card-head .spacer{flex:1}
+.stat{display:flex;gap:14px;align-items:flex-start}
+.stat .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:0 0 46px}
+.stat b{font-size:25px;letter-spacing:-.02em;display:block;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+.delta{font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px}
+.up{background:rgba(29,158,117,.14);color:var(--green)} .down{background:rgba(214,69,69,.13);color:var(--red)} .flat{background:rgba(100,117,122,.15);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 15px;font-weight:700;font-size:13.5px;min-height:40px}
+.btn:hover{border-color:var(--teal2);color:var(--teal)}
+.btn.primary{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border-color:transparent}
+.btn.primary:hover{color:#fff;filter:brightness(1.07)}
+.btn.amber{background:linear-gradient(135deg,var(--amber),#f7c65c);color:#4a3200;border-color:transparent}
+.btn.danger:hover{border-color:var(--red);color:var(--red)}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:12.5px;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill.green{background:rgba(29,158,117,.14);color:var(--green)}
+.pill.red{background:rgba(214,69,69,.13);color:var(--red)}
+.pill.orange{background:rgba(232,131,58,.16);color:var(--orange)}
+.pill.blue{background:rgba(47,127,196,.14);color:var(--blue)}
+.pill.purple{background:rgba(124,92,191,.15);color:var(--purple)}
+.pill.grey{background:rgba(100,117,122,.15);color:var(--muted)}
+.pill.amber{background:rgba(240,173,46,.2);color:#9a6a00}
+body.dark .pill.amber{color:var(--amber2)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--teal) 4%,transparent)}
+.person{display:flex;align-items:center;gap:10px;min-width:0}
+.person .ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;color:#fff;flex:0 0 36px}
+.person b{display:block;font-size:13.5px;white-space:nowrap}
+.person span{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .grow{flex:1;min-width:160px}
+.input,select.input,textarea.input{height:40px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;font-size:13.5px;width:100%}
+textarea.input{height:auto;padding:10px 12px}
+.input:focus{outline:2px solid color-mix(in srgb,var(--teal2) 55%,transparent);border-color:var(--teal2)}
+label.f{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:5px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.progress{height:9px;border-radius:99px;background:color-mix(in srgb,var(--muted) 18%,transparent);overflow:hidden}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:6px 13px;font-weight:800;font-size:12.5px;min-height:36px;color:var(--muted)}
+.seg button.on-p{background:var(--green);color:#fff}.seg button.on-a{background:var(--red);color:#fff}.seg button.on-l{background:var(--orange);color:#fff}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-weight:600}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px}
+.notice-item{display:flex;gap:13px;padding:12px 0;border-bottom:1px solid var(--line)}
+.notice-item:last-child{border-bottom:0}
+.notice-item .date-box{width:50px;flex:0 0 50px;text-align:center;background:color-mix(in srgb,var(--teal) 9%,transparent);border-radius:12px;padding:7px 0}
+.notice-item .date-box b{display:block;font-size:17px;line-height:1;color:var(--teal)}
+.notice-item .date-box span{font-size:10.5px;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick button{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:15px;border-radius:15px;border:1px solid var(--line);background:var(--card2);text-align:left;font-weight:700;font-size:13.5px}
+.quick button:hover{border-color:var(--amber);transform:translateY(-1px)}
+.quick .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+.tt-grid{display:grid;grid-template-columns:86px repeat(6,1fr);gap:7px;font-size:12.5px}
+.tt-grid .hd{font-weight:800;text-align:center;color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.06em;padding:6px 0;align-self:center}
+.tt-cell{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--card2);text-align:left;min-height:62px;width:100%}
+.tt-cell b{display:block;font-size:13px}
+.tt-cell span{color:var(--muted);font-size:11.5px}
+.tt-cell:hover{border-color:var(--amber)}
+.tt-cell.break{background:color-mix(in srgb,var(--amber) 14%,transparent);text-align:center;color:#9a6a00;font-weight:800;display:grid;place-items:center}
+body.dark .tt-cell.break{color:var(--amber2)}
+/* Drawer / modal / toast */
+.overlay{position:fixed;inset:0;background:rgba(4,32,37,.55);backdrop-filter:blur(3px);z-index:90;display:none}
+.overlay.open{display:block}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,94vw);background:var(--card);z-index:100;transform:translateX(105%);transition:transform .28s ease;overflow-y:auto;padding:22px;box-shadow:-18px 0 44px rgba(0,0,0,.22)}
+.drawer.open{transform:none}
+.modal{position:fixed;inset:0;z-index:110;display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.modal-box{background:var(--card);border-radius:20px;width:min(560px,96vw);max-height:92dvh;overflow-y:auto;padding:24px;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.modal-box.wide{width:min(720px,96vw)}
+.x{margin-left:auto}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv span{color:var(--muted)} .kv b{text-align:right}
+#toasts{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));right:18px;z-index:200;display:flex;flex-direction:column;gap:9px}
+.toast{background:var(--navy);color:#fff;border-radius:13px;padding:12px 17px;font-weight:700;font-size:13.5px;box-shadow:0 14px 34px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;animation:tin .25s ease;max-width:88vw}
+.toast.warn{background:#8a4b12}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cmdk{position:fixed;inset:0;z-index:130;display:none;justify-content:center;align-items:flex-start;padding:9vh 16px 16px;background:rgba(4,32,37,.55);backdrop-filter:blur(3px)}
+.cmdk.open{display:flex}
+.cmdk-box{background:var(--card);border-radius:18px;width:min(580px,96vw);overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.cmdk-box input{width:100%;border:0;border-bottom:1px solid var(--line);padding:17px 19px;font-size:16px;background:none;outline:none}
+.cmdk-results{max-height:52vh;overflow-y:auto;padding:8px}
+.cmdk-results button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:11px;font-size:14px}
+.cmdk-results button:hover{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.idcard{width:340px;max-width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;color:#12262b;margin:0 auto}
+.idcard .id-head{background:linear-gradient(120deg,#062f36,#0e7c86);color:#fff;padding:16px 18px;display:flex;gap:12px;align-items:center}
+.challan{background:#fff;color:#12262b;border:1.5px dashed #b9a97f;border-radius:14px;padding:20px}
+.empty{text-align:center;padding:38px 16px;color:var(--muted)}
+.empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.section-title{font-size:21px;letter-spacing:-.02em;margin-bottom:4px}
+.marks-input{width:74px;height:36px;border:1px solid var(--line);border-radius:10px;text-align:center;background:var(--card2);font-weight:700}
+@media (max-width:1080px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.quick{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:820px){
+  .sidebar{display:none;position:fixed;left:0;box-shadow:18px 0 44px rgba(0,0,0,.25)}
+  .sidebar.open{display:flex;animation:slidein .26s ease}
+  @keyframes slidein{from{transform:translateX(-100%)}to{transform:none}}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(4,32,37,.5);z-index:55}
+  .scrim.open{display:block}
+  .hamb{display:grid}
+  .content{padding:16px 14px 30px}
+  .topbar{padding:10px 14px}
+  .search-box{min-width:0;width:40px;flex:0 0 40px;justify-content:center;padding:0}
+  .search-box>span:not(#search-ic),.search-box kbd{display:none}
+  .topbar .sub{display:none}
+  .topbar h2{white-space:nowrap}
+  .topbar .avatar{display:none}
+  .role-sel{max-width:112px}
+  .g2,.g3{grid-template-columns:1fr}
+  .hide-m{display:none!important}
+  .tt-grid{grid-template-columns:52px repeat(3,1fr)}
+  .tt-grid .tt-p4,.tt-grid .tt-p5,.tt-grid .tt-p6{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .hero{padding:20px}
+}
+@media (max-width:480px){.g4{grid-template-columns:1fr 1fr}.stat b{font-size:20px}.topbar h2{font-size:17px}.role-sel{max-width:104px}}
+@media print{
+  body *{visibility:hidden}
+  #print-area,#print-area *{visibility:visible}
+  #print-area{position:absolute;inset:0;padding:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scrim" id="scrim" onclick="App.closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" id="brand-mark"></div>
+      <div><h1>School O Pro</h1><p id="brand-sub">Al-Noor Campus</p></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="term">Session 2026–27 · Term 2</div>
+      <div id="side-foot-note">Winter break starts 24 Dec</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn hamb" onclick="App.openSidebar()" aria-label="Open menu" id="hamb-btn"></button>
+      <div style="min-width:0">
+        <h2 id="page-title">Dashboard</h2>
+        <div class="sub" id="page-sub"></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="search-box" onclick="App.openSearch()" role="button" tabindex="0" aria-label="Search">
+        <span id="search-ic"></span><span>Search students, teachers…</span><kbd>Ctrl K</kbd>
+      </div>
+      <select class="role-sel" id="role-sel" onchange="App.setRole(this.value)" aria-label="Switch role">
+        <option value="admin">Admin</option>
+        <option value="teacher">Teacher</option>
+        <option value="parent">Parent</option>
+        <option value="student">Student</option>
+      </select>
+      <button class="icon-btn" id="theme-btn" onclick="App.toggleTheme()" aria-label="Toggle dark mode"></button>
+      <div class="avatar" id="role-avatar">A</div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="App.closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-label="Details panel"></aside>
+<div class="modal" id="modal"><div class="modal-box" id="modal-box"></div></div>
+<div class="cmdk" id="cmdk">
+  <div class="cmdk-box">
+    <input id="cmdk-input" placeholder="Search students, teachers, books, notices…" autocomplete="off">
+    <div class="cmdk-results" id="cmdk-results"></div>
+  </div>
+</div>
+<div id="toasts"></div>
+<div id="print-area" style="display:none"></div>
+
+<script>
+"use strict";
+/* ============ Icons (inline SVG) ============ */
+var ICONS={
+  cap:'<path d="M12 4 2 9l10 5 10-5-10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6"/>',
+  teacher:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21c.9-3.8 3.7-5.5 7-5.5s6.1 1.7 7 5.5"/><path d="M12 15.5 10.8 19h2.4L12 15.5Z"/>',
+  classes:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h6M7 12.5h9"/>',
+  check:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2.5V6M16 2.5V6M8.5 14.5l2.5 2.5 4.5-4.5"/>',
+  exam:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+  wallet:'<rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  bus:'<rect x="3" y="3" width="18" height="14" rx="2.5"/><path d="M3 11h18M7 21l1.5-4M17 21l-1.5-4"/><circle cx="7.5" cy="14" r="1" fill="currentColor"/><circle cx="16.5" cy="14" r="1" fill="currentColor"/>',
+  bell:'<path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16l-2-3Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+  chart:'<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
+  home:'<path d="M3 11 12 3l9 8"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6h4v6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.8-4.8"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  download:'<path d="M12 3v12M6.5 10 12 15.5 17.5 10"/><path d="M4 20h16"/>',
+  print:'<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7z"/>',
+  edit:'<path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4L16.5 4.5Z"/>',
+  trash:'<path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+  idcard:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2"/><path d="M5 17c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14.5 9.5H18M14.5 13H18"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  alert:'<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.5v.5"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  phone:'<path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/>',
+  award:'<circle cx="12" cy="9" r="5.5"/><path d="m8.8 13.5-1.8 7 5-2.8 5 2.8-1.8-7"/>'
+};
+function icon(name,size){size=size||19;return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.grid)+'</svg>';}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pkr(n){return "Rs "+Math.round(n).toLocaleString("en-PK");}
+function pkrShort(n){if(n>=100000)return "Rs "+(n/100000).toFixed(2).replace(/\.?0+$/,"")+" lakh";return pkr(n);}
+
+/* ============ Seed data ============ */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var R=rng(20261223);
+function ri(a,b){return a+Math.floor(R()*(b-a+1));}
+function pick(arr){return arr[Math.floor(R()*arr.length)];}
+
+var FIRST_M=["Ahmed","Ali","Bilal","Hamza","Usman","Hassan","Ibrahim","Yusuf","Omar","Talha","Abdullah","Muhammad","Ayan","Rayyan","Shahzaib","Danish","Faizan","Haris","Kashif","Noman","Saad","Waqas","Zain","Arslan","Fahad","Imran","Junaid","Moiz","Rizwan","Taimoor"];
+var FIRST_F=["Fatima","Ayesha","Maryam","Zainab","Hira","Mahnoor","Areeba","Iqra","Noor","Amna","Khadija","Laiba","Anaya","Eman","Hafsa","Kinza","Maha","Rabia","Sana","Tehreem","Urooj","Warda","Zoya","Alisha","Bushra","Dua","Farwa","Gul","Hania","Javeria"];
+var LAST=["Khan","Ahmed","Malik","Raza","Iqbal","Hussain","Shah","Chaudhry","Aslam","Akhtar","Farooq","Siddiqui","Qureshi","Butt","Sheikh","Arshad","Mahmood","Nawaz","Saleem","Tariq","Waheed","Yousaf","Zafar","Anwar","Bashir","Dar","Gillani","Hashmi","Javed","Kazmi"];
+var SUBJECTS=["English","Urdu","Mathematics","Science","Islamiat","Social Studies","Computer"];
+var AVA_COLORS=["#0e7c86","#b7791f","#7c5cbf","#2f7fc4","#c24d6d","#1d9e75","#d2691e","#5468c4","#8a6d1d","#0b5560"];
+
+var DB={};
+function feeForClass(cls){return cls<=5?4500:cls<=8?6000:8000;}
+function seed(){
+  R=rng(20261223);
+  DB.school={name:"Al-Noor Campus",city:"Lahore",session:"2026–27"};
+  DB.feeBands=[{label:"Classes 1–5",from:1,to:5,amount:4500},{label:"Classes 6–8",from:6,to:8,amount:6000},{label:"Classes 9–10",from:9,to:10,amount:8000}];
+  /* Teachers */
+  var tNames=[["Mrs. Shazia Parveen","English"],["Mr. Imran Khalid","Mathematics"],["Mrs. Nadia Aslam","Urdu"],["Mr. Tariq Mehmood","Science"],["Miss Areeba Khan","Computer"],["Mr. Hafiz Bilal Ahmed","Islamiat"],["Mrs. Farah Naz","Social Studies"],["Mr. Adnan Raza","Mathematics"],["Miss Maham Tariq","English"],["Mr. Kamran Shahid","Science"],["Mrs. Saima Bibi","Urdu"],["Mr. Usman Ghani","Computer"],["Miss Iqra Fatima","Mathematics"],["Mr. Naveed Akram","Social Studies"],["Mrs. Rukhsana Javed","English"],["Mr. Shahid Iqbal","Science"],["Miss Zainab Tariq","Islamiat"],["Mr. Faisal Mahmood","Physical Education"]];
+  DB.teachers=tNames.map(function(t,i){
+    return {id:"T"+(i+1),name:t[0],subject:t[1],cls:(i%10)+1,sec:i<10?"A":"B",
+      phone:"03"+ri(0,4)+ri(0,9)+"-"+ri(1000000,9999999),
+      salary:ri(55,95)*1000,exp:ri(2,18),qual:pick(["M.A","M.Sc","B.Ed","M.Phil","B.S (Hons)"]),paid:i%5!==4};
+  });
+  /* Students: 132 across classes 1-10 */
+  DB.students=[];var used={};var sid=0;
+  var counts=[15,14,14,13,14,13,13,12,12,12]; /* 132 */
+  for(var cls=1;cls<=10;cls++){
+    for(var k=0;k<counts[cls-1];k++){
+      sid++;
+      var female=R()<0.48, name;
+      do{name=(female?pick(FIRST_F):pick(FIRST_M))+" "+pick(LAST);}while(used[name]);
+      used[name]=1;
+      var sec=k%2===0?"A":"B";
+      var roll=DB.students.filter(function(s){return s.cls===cls&&s.sec===sec;}).length+1;
+      var discount=R()<0.14?pick([10,25,50,100]):0;
+      var fee=feeForClass(cls), due=Math.round(fee*(1-discount/100));
+      var rollPay=R(), paid=rollPay<0.68?due:(rollPay<0.84?Math.round(due/2):0);
+      var attRoll=R(), att=attRoll<0.9?"P":(attRoll<0.96?"A":"L");
+      var ability=ri(48,97), marks={};
+      SUBJECTS.forEach(function(sub){marks[sub]=Math.max(28,Math.min(100,ability+ri(-14,12)));});
+      DB.students.push({
+        id:"S"+String(sid).padStart(3,"0"),name:name,cls:cls,sec:sec,roll:roll,
+        gender:female?"Girl":"Boy",
+        guardian:(female?"Mr. ":"Mr. ")+pick(FIRST_M)+" "+name.split(" ").slice(-1)[0],
+        phone:"03"+ri(0,4)+ri(0,9)+"-"+ri(1000000,9999999),
+        fee:fee,discount:discount,paid:paid,att:att,attPct:ri(82,100),
+        route:R()<0.42?ri(1,6):0,marks:marks,ability:ability,
+        joined:"Aug "+(2026-Math.min(cls,6)),blood:pick(["A+","B+","O+","AB+","A-","O-"])
+      });
+    }
+  }
+  DB.attHistory=[["Wed 16",91],["Thu 17",94],["Fri 18",92],["Sat 19",89],["Mon 21",95],["Tue 22",93],["Wed 23",0]];
+  /* Library */
+  var bookData=[["The Alchemist","Paulo Coelho","Fiction",6],["A Brief History of Time","Stephen Hawking","Science",4],["Pakistan Studies","Dr. M. Ikram Rabbani","Textbook",12],["Peer-e-Kamil","Umera Ahmed","Urdu Literature",5],["Harry Potter and the Philosopher's Stone","J.K. Rowling","Fiction",7],["Mathematics Class 10","Punjab Textbook Board","Textbook",15],["The Great Gatsby","F. Scott Fitzgerald","Fiction",3],["Atomic Habits","James Clear","Self Growth",6],["Deewan-e-Ghalib","Mirza Ghalib","Urdu Literature",4],["National Geographic Kids Almanac","National Geographic","Reference",3],["English Grammar in Use","Raymond Murphy","Reference",8],["Biology Class 9","Punjab Textbook Board","Textbook",10],["The Hobbit","J.R.R. Tolkien","Fiction",4],["Aab-e-Hayat","Umera Ahmed","Urdu Literature",5],["Physics Class 10","Punjab Textbook Board","Textbook",10],["Wonder","R.J. Palacio","Fiction",5],["Computer Science Class 8","Oxford University Press","Textbook",9],["Seerat-un-Nabi","Shibli Nomani","Islamiat",6],["Chemistry Class 9","Punjab Textbook Board","Textbook",10],["Matilda","Roald Dahl","Children",8],["The Diary of a Young Girl","Anne Frank","Biography",3],["Urdu Adab ki Tareekh","Dr. Anwar Sadeed","Urdu Literature",4],["Oxford School Atlas","Oxford University Press","Reference",5],["Charlotte's Web","E.B. White","Children",6]];
+  DB.books=bookData.map(function(b,i){var issued=ri(0,Math.min(4,b[3]-1));return{id:"B"+(i+1),title:b[0],author:b[1],cat:b[2],copies:b[3],issued:issued,issuedTo:issued?pick(DB.students).name:""};});
+  /* Transport */
+  DB.routes=[
+    {id:1,name:"Route 1 — Model Town",area:"Model Town, Garden Town",driver:"Muhammad Rafique",vehicle:"LEA-4521 · Coaster",capacity:28,fee:3500},
+    {id:2,name:"Route 2 — Johar Town",area:"Johar Town, Wapda Town",driver:"Allah Ditta",vehicle:"LEB-7812 · HiAce",capacity:18,fee:4000},
+    {id:3,name:"Route 3 — DHA",area:"DHA Phases 1–5",driver:"Shabbir Ahmed",vehicle:"LEC-2290 · Coaster",capacity:28,fee:5000},
+    {id:4,name:"Route 4 — Gulberg",area:"Gulberg, Liberty, MM Alam Rd",driver:"Nazar Hussain",vehicle:"LED-6634 · HiAce",capacity:18,fee:3800},
+    {id:5,name:"Route 5 — Cantt",area:"Cantt, Askari, Sarwar Rd",driver:"Ghulam Rasool",vehicle:"LEE-9045 · Bus",capacity:40,fee:4200},
+    {id:6,name:"Route 6 — Valencia",area:"Valencia, Bahria Orchard",driver:"Munir Ahmed",vehicle:"LEF-1178 · HiAce",capacity:18,fee:4500}
+  ];
+  DB.notices=[
+    {id:1,title:"Winter break & reopening",body:"School closes for winter break on 24 December and reopens Monday 4 January. Report cards will be issued in the first week back.",date:"2026-12-23",tag:"Holiday"},
+    {id:2,title:"December fee deadline extended",body:"December fee challans can now be paid until 31 December without late charges. Pay at the school office or any partner bank branch.",date:"2026-12-21",tag:"Fees"},
+    {id:3,title:"Annual science exhibition",body:"Classes 6–10 will present projects on 15 January in the main hall. Registration forms are available from science teachers.",date:"2026-12-19",tag:"Event"},
+    {id:4,title:"Parent–teacher meeting, Classes 9–10",body:"PTM for board classes on Saturday 9 January, 9:00 AM – 12:00 PM. Please bring the December result card.",date:"2026-12-17",tag:"Meeting"},
+    {id:5,title:"New library arrivals",body:"40 new titles added this month, including Urdu literature and board exam past papers. Students may borrow two books at a time.",date:"2026-12-14",tag:"Library"}
+  ];
+  DB.expenses=[
+    {id:1,label:"Electricity bill — December",cat:"Utilities",amount:148500,date:"2026-12-20"},
+    {id:2,label:"Science lab chemicals & glassware",cat:"Academics",amount:64200,date:"2026-12-16"},
+    {id:3,label:"Bus fleet diesel",cat:"Transport",amount:98750,date:"2026-12-15"},
+    {id:4,label:"Classroom whiteboards (6)",cat:"Maintenance",amount:72000,date:"2026-12-11"},
+    {id:5,label:"Internet & phone",cat:"Utilities",amount:18500,date:"2026-12-08"},
+    {id:6,label:"Sports equipment",cat:"Activities",amount:41300,date:"2026-12-05"},
+    {id:7,label:"Stationery & printing",cat:"Office",amount:27800,date:"2026-12-03"}
+  ];
+  /* Timetable: TT[cls][day][period] */
+  DB.timetable={};
+  var days=["Mon","Tue","Wed","Thu","Fri"];
+  for(var c=1;c<=10;c++){
+    DB.timetable[c]={};
+    days.forEach(function(d,di){
+      DB.timetable[c][d]=[];
+      for(var p=0;p<6;p++){
+        var sub=SUBJECTS[(di*2+p+c)%SUBJECTS.length];
+        var cand=DB.teachers.filter(function(t){return t.subject===sub;});
+        var teacher=cand.length?cand[(c+p)%cand.length]:DB.teachers[(c+p)%DB.teachers.length];
+        DB.timetable[c][d].push({subject:sub,teacherId:teacher.id});
+      }
+    });
+  }
+  DB.homework=[
+    {subject:"Mathematics",task:"Exercise 7.3, questions 1–8",due:"Tomorrow"},
+    {subject:"English",task:"Read chapter 5 and write a 10-line summary",due:"Tomorrow"},
+    {subject:"Science",task:"Draw and label the water cycle diagram",due:"Friday"},
+    {subject:"Urdu",task:"Mazmoon: 'Mera Pasandeeda Mausam' — 15 lines",due:"Monday"}
+  ];
+}
+seed();
+
+/* ============ Derived helpers ============ */
+function dueOf(s){return Math.round(s.fee*(1-s.discount/100));}
+function feeStatus(s){var d=dueOf(s);if(s.paid>=d)return"Paid";if(s.paid>0)return"Partial";return"Pending";}
+function initials(name){return name.replace(/^(Mr\.|Mrs\.|Miss)\s+/,"").split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("").toUpperCase();}
+function avaColor(name){var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;return AVA_COLORS[h%AVA_COLORS.length];}
+function personCell(name,sub){return '<div class="person"><div class="ava" style="background:'+avaColor(name)+'">'+initials(name)+'</div><div style="min-width:0"><b>'+esc(name)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div></div>';}
+function classLabel(s){return "Class "+s.cls+"-"+s.sec;}
+function totalMarks(s){return SUBJECTS.reduce(function(a,sub){return a+(s.marks[sub]||0);},0);}
+function gradeOf(pct){return pct>=90?"A+":pct>=80?"A":pct>=70?"B":pct>=60?"C":pct>=50?"D":"F";}
+function positionOf(s){
+  var peers=DB.students.filter(function(x){return x.cls===s.cls;}).sort(function(a,b){return totalMarks(b)-totalMarks(a);});
+  return peers.findIndex(function(x){return x.id===s.id;})+1;
+}
+function teacherName(id){var t=DB.teachers.find(function(x){return x.id===id;});return t?t.name:"—";}
+function fmtDate(iso){var d=new Date(iso+"T00:00:00");return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});}
+
+/* ============ App state ============ */
+var state={view:"dashboard",role:"admin",dark:false,
+  stuQ:"",stuCls:"all",stuSec:"all",teaQ:"",attCls:5,attSec:"all",
+  examCls:10,examSubject:"Mathematics",feeQ:"",feeStatus:"all",ttCls:6,
+  bookQ:"",portalStudent:null,noticeQ:""};
+
+var NAV=[
+  {group:"Overview",items:[
+    {id:"dashboard",label:"Dashboard",icon:"grid",roles:["admin","teacher"]},
+    {id:"portal",label:"Parent Portal",icon:"home",roles:["admin","parent"]},
+    {id:"myday",label:"My Day",icon:"cap",roles:["student"]}
+  ]},
+  {group:"People",items:[
+    {id:"students",label:"Students",icon:"users",roles:["admin","teacher"],badge:function(){return DB.students.length;}},
+    {id:"teachers",label:"Teachers",icon:"teacher",roles:["admin"]},
+    {id:"classes",label:"Classes",icon:"classes",roles:["admin","teacher"]}
+  ]},
+  {group:"Academics",items:[
+    {id:"attendance",label:"Attendance",icon:"check",roles:["admin","teacher"]},
+    {id:"exams",label:"Exams & Results",icon:"exam",roles:["admin","teacher"]},
+    {id:"timetable",label:"Timetable",icon:"clock",roles:["admin","teacher","parent","student"]},
+    {id:"library",label:"Library",icon:"book",roles:["admin","teacher","student"]}
+  ]},
+  {group:"Operations",items:[
+    {id:"fees",label:"Fees",icon:"wallet",roles:["admin"],badge:function(){return DB.students.filter(function(s){return feeStatus(s)!=="Paid";}).length;}},
+    {id:"transport",label:"Transport",icon:"bus",roles:["admin"]},
+    {id:"notices",label:"Notices & Events",icon:"bell",roles:["admin","teacher","parent","student"]},
+    {id:"finance",label:"Expenses & Payroll",icon:"chart",roles:["admin"]},
+    {id:"settings",label:"Settings & Roles",icon:"gear",roles:["admin"]}
+  ]}
+];
+var TITLES={dashboard:["Dashboard","School at a glance"],portal:["Parent Portal","Your child's progress, fees and timetable"],myday:["My Day","Homework, results and timetable"],
+students:["Students","Admissions, profiles and ID cards"],teachers:["Teachers","Staff directory and class assignments"],classes:["Classes","Sections, strength and class teachers"],
+attendance:["Attendance","Mark today and track trends"],exams:["Exams & Results","Marks entry, grades and result cards"],timetable:["Timetable","Weekly schedule by class"],
+library:["Library","Catalogue, issue and return"],fees:["Fees","Challans, payments and defaulters"],transport:["Transport","Routes, drivers and riders"],
+notices:["Notices & Events","Announcements for parents and students"],finance:["Expenses & Payroll","Where the money goes"],settings:["Settings & Roles","School profile and permissions"]};
+
+/* ============ Charts (hand-built SVG) ============ */
+function donutChart(parts,size,centerTop,centerBottom){
+  size=size||168;var total=parts.reduce(function(a,p){return a+p.value;},0)||1;
+  var r=size/2-14,c=size/2,circ=2*Math.PI*r,off=0,segs="";
+  parts.forEach(function(p){
+    var frac=p.value/total,len=frac*circ;
+    segs+='<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="'+p.color+'" stroke-width="20" stroke-dasharray="'+Math.max(len-2,0)+' '+circ+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+c+' '+c+')" stroke-linecap="butt"/>';
+    off+=len;
+  });
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="Donut chart">'+
+    '<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="rgba(120,140,145,.16)" stroke-width="20"/>'+segs+
+    '<text x="'+c+'" y="'+(c-3)+'" text-anchor="middle" font-size="21" font-weight="800" fill="currentColor">'+esc(centerTop)+'</text>'+
+    '<text x="'+c+'" y="'+(c+17)+'" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">'+esc(centerBottom)+'</text></svg>';
+}
+function barChart(data,height,color){
+  height=height||170;var w=520,pad=30,max=Math.max.apply(null,data.map(function(d){return d.value;}))*1.12||1;
+  var bw=(w-pad*2)/data.length,bars="";
+  data.forEach(function(d,i){
+    var h=(d.value/max)*(height-52),x=pad+i*bw+bw*0.2,y=height-30-h;
+    bars+='<rect x="'+x+'" y="'+y+'" width="'+(bw*0.6)+'" height="'+h+'" rx="6" fill="'+(d.color||color||"#0e8a96")+'"/>'+
+      '<text x="'+(x+bw*0.3)+'" y="'+(y-6)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">'+d.labelTop+'</text>'+
+      '<text x="'+(x+bw*0.3)+'" y="'+(height-10)+'" text-anchor="middle" font-size="11" fill="currentColor" opacity=".62">'+esc(d.label)+'</text>';
+  });
+  return '<svg viewBox="0 0 '+w+' '+height+'" width="100%" role="img" aria-label="Bar chart">'+bars+'</svg>';
+}
+function areaChart(data,height){
+  height=height||170;var w=520,pad=30;
+  var min=Math.min.apply(null,data.map(function(d){return d.value;}))-4,max=100;
+  var pts=data.map(function(d,i){
+    var x=pad+i*((w-pad*2)/(data.length-1));
+    var y=18+(1-(d.value-min)/(max-min))*(height-58);
+    return [x,y,d];
+  });
+  var line=pts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1);}).join(" ");
+  var area=line+" L"+pts[pts.length-1][0]+" "+(height-30)+" L"+pts[0][0]+" "+(height-30)+" Z";
+  var dots=pts.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#f0ad2e" stroke="#fff" stroke-width="2"/>'+
+    '<text x="'+p[0]+'" y="'+(p[1]-11)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">'+p[2].value+'%</text>'+
+    '<text x="'+p[0]+'" y="'+(height-10)+'" text-anchor="middle" font-size="11" fill="currentColor" opacity=".62">'+esc(p[2].label)+'</text>';}).join("");
+  return '<svg viewBox="0 0 '+w+' '+height+'" width="100%" role="img" aria-label="Attendance trend chart">'+
+    '<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e8a96" stop-opacity=".38"/><stop offset="1" stop-color="#0e8a96" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+area+'" fill="url(#ag)"/><path d="'+line+'" fill="none" stroke="#0e8a96" stroke-width="3" stroke-linecap="round"/>'+dots+'</svg>';
+}
+function hBars(rows){
+  var max=Math.max.apply(null,rows.map(function(r){return r.value;}))||1;
+  return rows.map(function(r){
+    return '<div style="display:grid;grid-template-columns:64px 1fr 44px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px">'+
+      '<span class="muted bold">'+esc(r.label)+'</span><div class="progress"><i style="width:'+Math.round(r.value/max*100)+'%;background:'+(r.color||"linear-gradient(90deg,#0b6e79,#0e8a96)")+'"></i></div>'+
+      '<b style="text-align:right">'+r.display+'</b></div>';
+  }).join("");
+}
+function statCard(ic,bg,fg,value,label,deltaHtml){
+  return '<div class="card stat"><div class="ic" style="background:'+bg+';color:'+fg+'">'+icon(ic,22)+'</div>'+
+    '<div><b>'+value+'</b><span>'+label+'</span>'+(deltaHtml?' <span class="delta '+(deltaHtml[0]==="+"?"up":deltaHtml[0]==="-"?"down":"flat")+'">'+deltaHtml+'</span>':'')+'</div></div>';
+}
+function statusPill(st){return '<span class="pill '+(st==="Paid"?"green":st==="Partial"?"orange":"red")+'">'+st+'</span>';}
+function attPill(a){return a==="P"?'<span class="pill green">Present</span>':a==="A"?'<span class="pill red">Absent</span>':'<span class="pill orange">Late</span>';}
+
+/* ============ Dashboard ============ */
+function feeTotals(){
+  var due=0,collected=0;
+  DB.students.forEach(function(s){due+=dueOf(s);collected+=Math.min(s.paid,dueOf(s));});
+  return {due:due,collected:collected,pending:due-collected};
+}
+function todayAtt(){
+  var p=DB.students.filter(function(s){return s.att==="P";}).length;
+  var a=DB.students.filter(function(s){return s.att==="A";}).length;
+  var l=DB.students.filter(function(s){return s.att==="L";}).length;
+  return {p:p,a:a,l:l,pct:Math.round((p+l)/DB.students.length*100)};
+}
+function viewDashboard(){
+  var ft=feeTotals(),ta=todayAtt();
+  var collectedPct=Math.round(ft.collected/ft.due*100);
+  var trend=DB.attHistory.map(function(h){return{label:h[0].split(" ")[0]+" "+h[0].split(" ")[1],value:h[1]||ta.pct};});
+  var classRows=[];
+  for(var c=1;c<=10;c++){var n=DB.students.filter(function(s){return s.cls===c;}).length;classRows.push({label:"Class "+c,value:n,display:n});}
+  var defaulters=DB.students.filter(function(s){return feeStatus(s)!=="Paid";})
+    .sort(function(a,b){return (dueOf(b)-b.paid)-(dueOf(a)-a.paid);}).slice(0,5);
+  var girls=DB.students.filter(function(s){return s.gender==="Girl";}).length;
+  var html='';
+  html+='<section class="hero"><h2 class="serif">Good morning — here is '+esc(DB.school.name)+' today.</h2>'+
+    '<p>'+ta.pct+'% of students are in school, '+collectedPct+'% of December fees are collected, and winter break begins tomorrow. Everything below is live — tap any module to work in it.</p>'+
+    '<div class="hero-stats"><div><b>'+DB.students.length+'</b><span>Students</span></div><div><b>'+DB.teachers.length+'</b><span>Teachers</span></div>'+
+    '<div><b>20</b><span>Sections</span></div><div><b>'+pkrShort(ft.collected)+'</b><span>Fees collected</span></div></div></section>';
+  html+='<div class="grid g4" style="margin-bottom:16px">'+
+    statCard("users","rgba(14,138,150,.13)","#0b6e79",DB.students.length,"Students · "+girls+" girls","+"+"6 this term")+
+    statCard("teacher","rgba(240,173,46,.18)","#9a6a00",DB.teachers.length,"Teachers on staff")+
+    statCard("check","rgba(29,158,117,.13)","#1d9e75",ta.pct+"%","Attendance today · "+ta.a+" absent")+
+    statCard("wallet","rgba(124,92,191,.14)","#7c5cbf",pkrShort(ft.pending),"Fees still pending","top "+defaulters.length+" defaulters")+
+    '</div>';
+  html+='<div class="grid g2" style="margin-bottom:16px">';
+  html+='<div class="card"><div class="card-head"><h3>December fees</h3><span class="spacer"></span><button class="btn sm" onclick="App.go(\'fees\')">Open fees '+icon("arrow",15)+'</button></div>'+
+    '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div style="color:var(--ink)">'+
+    donutChart([{value:ft.collected,color:"#1d9e75"},{value:ft.pending,color:"#f0ad2e"}],168,collectedPct+"%","collected")+'</div>'+
+    '<div style="flex:1;min-width:170px"><div class="legend" style="flex-direction:column;gap:10px">'+
+    '<span><i style="background:#1d9e75"></i>Collected — <b style="color:var(--ink)">'+pkr(ft.collected)+'</b></span>'+
+    '<span><i style="background:#f0ad2e"></i>Pending — <b style="color:var(--ink)">'+pkr(ft.pending)+'</b></span>'+
+    '<span><i style="background:#d64545"></i>Defaulters — <b style="color:var(--ink)">'+DB.students.filter(function(s){return feeStatus(s)==="Pending";}).length+' students</b></span>'+
+    '</div><div class="progress" style="margin-top:14px"><i style="width:'+collectedPct+'%"></i></div>'+
+    '<p class="small muted" style="margin:8px 0 0">Total December demand '+pkr(ft.due)+' after discounts &amp; scholarships.</p></div></div></div>';
+  html+='<div class="card"><div class="card-head"><h3>Attendance — last 7 school days</h3><span class="spacer"></span><button class="btn sm" onclick="App.go(\'attendance\')">Mark today</button></div>'+
+    areaChart(trend,190)+
+    '<div class="legend"><span><i style="background:#1d9e75"></i>Present '+ta.p+'</span><span><i style="background:#e8833a"></i>Late '+ta.l+'</span><span><i style="background:#d64545"></i>Absent '+ta.a+'</span></div></div>';
+  html+='</div>';
+  html+='<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Quick actions</h3></div><div class="quick">'+
+    [["users","rgba(14,138,150,.13)","#0b6e79","Admit a student","App.addStudent()"],
+     ["check","rgba(29,158,117,.13)","#1d9e75","Mark attendance","App.go('attendance')"],
+     ["wallet","rgba(240,173,46,.18)","#9a6a00","Record fee payment","App.go('fees')"],
+     ["bell","rgba(124,92,191,.14)","#7c5cbf","Post a notice","App.addNotice()"]
+    ].map(function(q){return '<button onclick="'+q[4]+'"><span class="ic" style="background:'+q[1]+';color:'+q[2]+'">'+icon(q[0],19)+'</span>'+q[3]+'</button>';}).join("")+
+    '</div></div>';
+  html+='<div class="grid g3">';
+  html+='<div class="card"><div class="card-head"><h3>Class strength</h3></div>'+hBars(classRows)+'</div>';
+  html+='<div class="card"><div class="card-head"><h3>Fee defaulters</h3><span class="spacer"></span><button class="btn sm" onclick="App.go(\'fees\')">All</button></div>'+
+    defaulters.map(function(s){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)">'+personCell(s.name,classLabel(s))+
+      '<span class="spacer"></span><div style="text-align:right"><b>'+pkr(dueOf(s)-s.paid)+'</b><br>'+statusPill(feeStatus(s))+'</div></div>';
+    }).join("")+'</div>';
+  html+='<div class="card"><div class="card-head"><h3>Recent notices</h3><span class="spacer"></span><button class="btn sm" onclick="App.go(\'notices\')">All</button></div>'+
+    DB.notices.slice(0,4).map(noticeItem).join("")+'</div>';
+  html+='</div>';
+  return html;
+}
+function noticeItem(n){
+  var d=new Date(n.date+"T00:00:00");
+  return '<div class="notice-item"><div class="date-box"><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString("en-GB",{month:"short"})+'</span></div>'+
+    '<div style="min-width:0"><b style="font-size:14px">'+esc(n.title)+'</b> <span class="pill blue">'+esc(n.tag)+'</span>'+
+    '<p class="small muted" style="margin:3px 0 0">'+esc(n.body)+'</p></div></div>';
+}
+
+/* ============ Students ============ */
+function filteredStudents(){
+  return DB.students.filter(function(s){
+    if(state.stuCls!=="all"&&s.cls!==+state.stuCls)return false;
+    if(state.stuSec!=="all"&&s.sec!==state.stuSec)return false;
+    var q=state.stuQ.toLowerCase();
+    return !q||s.name.toLowerCase().includes(q)||s.id.toLowerCase().includes(q)||s.guardian.toLowerCase().includes(q);
+  });
+}
+function viewStudents(){
+  var list=filteredStudents();
+  var clsOpts='<option value="all">All classes</option>';
+  for(var c=1;c<=10;c++)clsOpts+='<option value="'+c+'"'+(state.stuCls==c?" selected":"")+'>Class '+c+'</option>';
+  var html='<div class="toolbar"><div class="grow"><input class="input" placeholder="Search by name, ID or guardian…" value="'+esc(state.stuQ)+'" oninput="App.stuSearch(this.value)"></div>'+
+    '<select class="input" style="width:auto" onchange="App.stuCls(this.value)">'+clsOpts+'</select>'+
+    '<select class="input" style="width:auto" onchange="App.stuSec(this.value)"><option value="all">Both sections</option><option'+(state.stuSec==="A"?" selected":"")+'>A</option><option'+(state.stuSec==="B"?" selected":"")+'>B</option></select>'+
+    '<button class="btn" onclick="App.exportStudents()">'+icon("download",16)+' Export CSV</button>'+
+    '<button class="btn primary" onclick="App.addStudent()">'+icon("plus",16)+' Admit student</button></div>';
+  html+='<div class="card" style="padding:6px 12px"><table><thead><tr><th>Student</th><th class="hide-m">ID</th><th>Class</th><th class="hide-m">Guardian</th><th class="hide-m">Attendance</th><th class="hide-m">Fee</th><th></th></tr></thead><tbody>';
+  if(!list.length)html+='<tr><td colspan="7"><div class="empty"><b>No students match</b>Try a different search or class filter.</div></td></tr>';
+  list.slice(0,60).forEach(function(s){
+    html+='<tr><td>'+personCell(s.name,s.gender+" · Roll "+s.roll)+'</td><td class="hide-m muted">'+s.id+'</td><td><span class="pill blue">'+classLabel(s)+'</span></td>'+
+      '<td class="hide-m">'+esc(s.guardian)+'<br><span class="small muted">'+s.phone+'</span></td>'+
+      '<td class="hide-m">'+attPill(s.att)+'<br><span class="small muted">'+s.attPct+'% this term</span></td>'+
+      '<td class="hide-m">'+statusPill(feeStatus(s))+'<br><span class="small muted">'+pkr(dueOf(s))+'/mo</span></td>'+
+      '<td style="white-space:nowrap"><button class="btn sm" onclick="App.studentDrawer(\''+s.id+'\')">Profile</button></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  if(list.length>60)html+='<p class="small muted" style="margin-top:10px">Showing first 60 of '+list.length+' students — refine the search to see more.</p>';
+  else html+='<p class="small muted" style="margin-top:10px">'+list.length+' student'+(list.length===1?"":"s")+' shown of '+DB.students.length+' enrolled.</p>';
+  return html;
+}
+function studentDrawerHtml(s){
+  var pct=Math.round(totalMarks(s)/(SUBJECTS.length*100)*100);
+  var route=s.route?DB.routes.find(function(r){return r.id===s.route;}):null;
+  return '<div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:6px">'+
+    '<div class="avatar" style="width:58px;height:58px;font-size:20px;background:'+avaColor(s.name)+'">'+initials(s.name)+'</div>'+
+    '<div style="min-width:0"><h3 style="font-size:20px">'+esc(s.name)+'</h3><div class="muted small">'+s.id+' · '+classLabel(s)+' · Roll '+s.roll+'</div>'+
+    '<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap">'+attPill(s.att)+statusPill(feeStatus(s))+'<span class="pill purple">Position '+positionOf(s)+' in class</span></div></div>'+
+    '<button class="icon-btn x" onclick="App.closeDrawer()" aria-label="Close">'+icon("x",17)+'</button></div>'+
+    '<div class="grid g3" style="gap:10px;margin:16px 0">'+
+    '<div class="card" style="padding:12px;text-align:center"><b style="font-size:20px">'+s.attPct+'%</b><br><span class="small muted">Attendance</span></div>'+
+    '<div class="card" style="padding:12px;text-align:center"><b style="font-size:20px">'+pct+'%</b><br><span class="small muted">Exam average</span></div>'+
+    '<div class="card" style="padding:12px;text-align:center"><b style="font-size:20px">'+gradeOf(pct)+'</b><br><span class="small muted">Overall grade</span></div></div>'+
+    '<div class="kv"><span>Guardian</span><b>'+esc(s.guardian)+'</b></div>'+
+    '<div class="kv"><span>Phone</span><b>'+s.phone+'</b></div>'+
+    '<div class="kv"><span>Monthly fee</span><b>'+pkr(s.fee)+(s.discount?' − '+s.discount+'% discount':'')+'</b></div>'+
+    '<div class="kv"><span>December due</span><b>'+pkr(dueOf(s)-s.paid)+' of '+pkr(dueOf(s))+'</b></div>'+
+    '<div class="kv"><span>Transport</span><b>'+(route?esc(route.name):"Own arrangement")+'</b></div>'+
+    '<div class="kv"><span>Blood group</span><b>'+s.blood+'</b></div>'+
+    '<div class="kv"><span>Enrolled since</span><b>'+s.joined+'</b></div>'+
+    '<h3 style="margin:20px 0 8px;font-size:15px">December result</h3>'+
+    SUBJECTS.map(function(sub){var m=s.marks[sub];return '<div style="display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin:6px 0;font-size:13px"><span class="muted bold">'+sub+'</span><div class="progress"><i style="width:'+m+'%"></i></div><b style="text-align:right">'+m+' · '+gradeOf(m)+'</b></div>';}).join("")+
+    '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:22px">'+
+    '<button class="btn primary" onclick="App.idCard(\''+s.id+'\')">'+icon("idcard",16)+' ID card</button>'+
+    '<button class="btn" onclick="App.resultCard(\''+s.id+'\')">'+icon("award",16)+' Result card</button>'+
+    '<button class="btn" onclick="App.challan(\''+s.id+'\')">'+icon("wallet",16)+' Fee challan</button>'+
+    '<button class="btn" onclick="App.editStudent(\''+s.id+'\')">'+icon("edit",16)+' Edit</button>'+
+    '<button class="btn danger" onclick="App.deleteStudent(\''+s.id+'\')">'+icon("trash",16)+' Remove</button></div>';
+}
+
+/* ============ Teachers & Classes ============ */
+function viewTeachers(){
+  var q=state.teaQ.toLowerCase();
+  var list=DB.teachers.filter(function(t){return !q||t.name.toLowerCase().includes(q)||t.subject.toLowerCase().includes(q);});
+  var html='<div class="toolbar"><div class="grow"><input class="input" placeholder="Search teachers or subjects…" value="'+esc(state.teaQ)+'" oninput="App.teaSearch(this.value)"></div>'+
+    '<button class="btn primary" onclick="App.addTeacher()">'+icon("plus",16)+' Add teacher</button></div>';
+  html+='<div class="grid g3">'+list.map(function(t){
+    var load=0;Object.keys(DB.timetable).forEach(function(c){Object.keys(DB.timetable[c]).forEach(function(d){DB.timetable[c][d].forEach(function(cell){if(cell.teacherId===t.id)load++;});});});
+    return '<div class="card"><div style="display:flex;gap:12px;align-items:center">'+
+      '<div class="avatar" style="background:'+avaColor(t.name)+'">'+initials(t.name)+'</div>'+
+      '<div style="min-width:0"><b>'+esc(t.name)+'</b><br><span class="small muted">'+esc(t.subject)+' · '+esc(t.qual)+'</span></div>'+
+      '<span class="spacer"></span><span class="pill amber">Class '+t.cls+'-'+t.sec+'</span></div>'+
+      '<div class="kv" style="margin-top:12px"><span>Experience</span><b>'+t.exp+' years</b></div>'+
+      '<div class="kv"><span>Weekly periods</span><b>'+load+'</b></div>'+
+      '<div class="kv"><span>Phone</span><b>'+t.phone+'</b></div>'+
+      '<div class="kv"><span>Monthly salary</span><b>'+pkr(t.salary)+'</b></div></div>';
+  }).join("")+'</div>';
+  if(!list.length)html+='<div class="card empty"><b>No teachers match</b>Try another name or subject.</div>';
+  return html;
+}
+function viewClasses(){
+  var html='<div class="grid g3">';
+  for(var c=1;c<=10;c++){
+    ["A","B"].forEach(function(sec){
+      var kids=DB.students.filter(function(s){return s.cls===c&&s.sec===sec;});
+      var teacher=DB.teachers.find(function(t){return t.cls===c&&t.sec===sec;});
+      var att=kids.length?Math.round(kids.reduce(function(a,s){return a+s.attPct;},0)/kids.length):0;
+      var due=kids.reduce(function(a,s){return a+dueOf(s);},0),paid=kids.reduce(function(a,s){return a+Math.min(s.paid,dueOf(s));},0);
+      var feePct=due?Math.round(paid/due*100):0;
+      html+='<div class="card"><div style="display:flex;align-items:center;gap:10px"><h3 style="font-size:18px">Class '+c+'-'+sec+'</h3>'+
+        '<span class="pill '+(c<=5?"green":c<=8?"blue":"purple")+'">'+(c<=5?"Primary":c<=8?"Middle":"Board")+'</span><span class="spacer"></span>'+
+        '<b style="font-size:20px">'+kids.length+'</b></div>'+
+        '<p class="small muted" style="margin:4px 0 12px">Class teacher: <b style="color:var(--ink)">'+(teacher?esc(teacher.name):"—")+'</b></p>'+
+        '<div class="small" style="display:flex;justify-content:space-between"><span class="muted bold">Attendance</span><b>'+att+'%</b></div>'+
+        '<div class="progress" style="margin:5px 0 10px"><i style="width:'+att+'%"></i></div>'+
+        '<div class="small" style="display:flex;justify-content:space-between"><span class="muted bold">Fees collected</span><b>'+feePct+'%</b></div>'+
+        '<div class="progress" style="margin:5px 0 14px"><i style="width:'+feePct+'%;background:linear-gradient(90deg,#b7791f,#f0ad2e)"></i></div>'+
+        '<div style="display:flex;gap:8px"><button class="btn sm" onclick="App.classStudents('+c+',\''+sec+'\')">Students</button>'+
+        '<button class="btn sm" onclick="App.classAttendance('+c+',\''+sec+'\')">Attendance</button>'+
+        '<button class="btn sm" onclick="App.classTimetable('+c+')">Timetable</button></div></div>';
+    });
+  }
+  return html+'</div>';
+}
+
+/* ============ Attendance ============ */
+function viewAttendance(){
+  var ta=todayAtt();
+  var kids=DB.students.filter(function(s){return s.cls===state.attCls&&(state.attSec==="all"||s.sec===state.attSec);});
+  var clsOpts="";for(var c=1;c<=10;c++)clsOpts+='<option value="'+c+'"'+(state.attCls===c?" selected":"")+'>Class '+c+'</option>';
+  var classAtt=[];
+  for(var cc=1;cc<=10;cc++){
+    var kk=DB.students.filter(function(s){return s.cls===cc;});
+    var pct=Math.round(kk.filter(function(s){return s.att!=="A";}).length/kk.length*100);
+    classAtt.push({label:"Class "+cc,value:pct,display:pct+"%",color:pct>=95?"linear-gradient(90deg,#1d9e75,#35c48d)":pct>=88?"linear-gradient(90deg,#0b6e79,#0e8a96)":"linear-gradient(90deg,#d64545,#e8833a)"});
+  }
+  var html='<div class="grid g4" style="margin-bottom:16px">'+
+    statCard("check","rgba(29,158,117,.13)","#1d9e75",ta.p,"Present today")+
+    statCard("clock","rgba(232,131,58,.15)","#e8833a",ta.l,"Late today")+
+    statCard("alert","rgba(214,69,69,.12)","#d64545",ta.a,"Absent today")+
+    statCard("chart","rgba(14,138,150,.13)","#0b6e79",ta.pct+"%","Overall today")+'</div>';
+  html+='<div class="toolbar"><select class="input" style="width:auto" onchange="App.attCls(this.value)">'+clsOpts+'</select>'+
+    '<select class="input" style="width:auto" onchange="App.attSec(this.value)"><option value="all">Both sections</option><option'+(state.attSec==="A"?" selected":"")+'>A</option><option'+(state.attSec==="B"?" selected":"")+'>B</option></select>'+
+    '<span class="muted small">Tap P / A / L to mark — changes save instantly.</span><span class="spacer"></span>'+
+    '<button class="btn" onclick="App.markAllPresent()">Mark all present</button>'+
+    '<button class="btn primary" onclick="App.toast(\'Attendance saved for Class '+state.attCls+'\')">Save register</button></div>';
+  html+='<div class="grid g2" style="align-items:start"><div class="card" style="padding:6px 12px"><table><thead><tr><th>Student</th><th>Term %</th><th style="text-align:right">Today</th></tr></thead><tbody>';
+  kids.forEach(function(s){
+    html+='<tr><td>'+personCell(s.name,classLabel(s)+" · Roll "+s.roll)+'</td><td><b>'+s.attPct+'%</b></td>'+
+      '<td style="text-align:right"><span class="seg">'+
+      ["P","A","L"].map(function(v){return '<button class="'+(s.att===v?"on-"+v.toLowerCase():"")+'" onclick="App.markAtt(\''+s.id+'\',\''+v+'\')" aria-label="Mark '+v+'">'+v+'</button>';}).join("")+
+      '</span></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  html+='<div><div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Attendance by class today</h3></div>'+hBars(classAtt)+'</div>'+
+    '<div class="card"><div class="card-head"><h3>7-day trend</h3></div>'+
+    areaChart(DB.attHistory.map(function(h){return{label:h[0],value:h[1]||ta.pct};}),180)+
+    '<p class="small muted" style="margin:6px 0 0">Saturday dips are normal — many families travel on weekends. Class 9 needs a follow-up call list this week.</p></div></div></div>';
+  return html;
+}
+
+/* ============ Exams ============ */
+function viewExams(){
+  var kids=DB.students.filter(function(s){return s.cls===state.examCls;})
+    .sort(function(a,b){return totalMarks(b)-totalMarks(a);});
+  var clsOpts="";for(var c=1;c<=10;c++)clsOpts+='<option value="'+c+'"'+(state.examCls===c?" selected":"")+'>Class '+c+'</option>';
+  var subOpts=SUBJECTS.map(function(s){return '<option'+(state.examSubject===s?" selected":"")+'>'+s+'</option>';}).join("");
+  var avg=Math.round(kids.reduce(function(a,s){return a+s.marks[state.examSubject];},0)/kids.length);
+  var top=kids[0];
+  var html='<div class="grid g4" style="margin-bottom:16px">'+
+    statCard("exam","rgba(124,92,191,.14)","#7c5cbf","December","Monthly test series")+
+    statCard("chart","rgba(14,138,150,.13)","#0b6e79",avg+"%","Class average · "+state.examSubject)+
+    statCard("award","rgba(240,173,46,.18)","#9a6a00",esc(top.name.split(" ")[0])+" "+top.name.split(" ").slice(-1)[0],"Top of Class "+state.examCls+" · "+Math.round(totalMarks(top)/7)+"%")+
+    statCard("users","rgba(29,158,117,.13)","#1d9e75",kids.filter(function(s){return totalMarks(s)/7>=50;}).length+" / "+kids.length,"Students passing")+'</div>';
+  html+='<div class="toolbar"><select class="input" style="width:auto" onchange="App.examCls(this.value)">'+clsOpts+'</select>'+
+    '<select class="input" style="width:auto" onchange="App.examSubject(this.value)">'+subOpts+'</select>'+
+    '<span class="muted small">Edit any mark — grades &amp; positions recalculate automatically.</span></div>';
+  html+='<div class="card" style="padding:6px 12px"><table><thead><tr><th>Pos</th><th>Student</th><th>'+esc(state.examSubject)+' /100</th><th class="hide-m">Grade</th><th class="hide-m">Total /700</th><th class="hide-m">Average</th><th></th></tr></thead><tbody>';
+  kids.forEach(function(s,i){
+    var m=s.marks[state.examSubject],tot=totalMarks(s),pct=Math.round(tot/7);
+    html+='<tr><td><b>'+(i+1)+'</b>'+(i<3?' <span class="pill amber">Top '+(i+1)+'</span>':'')+'</td>'+
+      '<td>'+personCell(s.name,classLabel(s)+" · Roll "+s.roll)+'</td>'+
+      '<td><input class="marks-input" type="number" min="0" max="100" value="'+m+'" onchange="App.setMark(\''+s.id+'\',this.value)" aria-label="Marks for '+esc(s.name)+'"></td>'+
+      '<td class="hide-m"><span class="pill '+(m>=80?"green":m>=60?"blue":m>=50?"orange":"red")+'">'+gradeOf(m)+'</span></td>'+
+      '<td class="hide-m"><b>'+tot+'</b></td><td class="hide-m">'+pct+'% · '+gradeOf(pct)+'</td>'+
+      '<td><button class="btn sm" onclick="App.resultCard(\''+s.id+'\')">Result card</button></td></tr>';
+  });
+  html+='</tbody></table></div>';
+  return html;
+}
+
+/* ============ Fees ============ */
+function viewFees(){
+  var ft=feeTotals(),pct=Math.round(ft.collected/ft.due*100);
+  var q=state.feeQ.toLowerCase();
+  var list=DB.students.filter(function(s){
+    if(state.feeStatus!=="all"&&feeStatus(s)!==state.feeStatus)return false;
+    return !q||s.name.toLowerCase().includes(q)||s.id.toLowerCase().includes(q);
+  }).sort(function(a,b){return (dueOf(b)-b.paid)-(dueOf(a)-a.paid);});
+  var html='<div class="grid g4" style="margin-bottom:16px">'+
+    statCard("wallet","rgba(29,158,117,.13)","#1d9e75",pkrShort(ft.collected),"Collected · "+pct+"% of demand")+
+    statCard("alert","rgba(214,69,69,.12)","#d64545",pkrShort(ft.pending),"Pending balance")+
+    statCard("users","rgba(240,173,46,.18)","#9a6a00",DB.students.filter(function(s){return feeStatus(s)!=="Paid";}).length,"Students with balance")+
+    statCard("award","rgba(124,92,191,.14)","#7c5cbf",DB.students.filter(function(s){return s.discount>0;}).length,"On discount / scholarship")+'</div>';
+  html+='<div class="grid g2" style="align-items:start;margin-bottom:16px">';
+  html+='<div class="card"><div class="card-head"><h3>Fee structure — monthly</h3><span class="spacer"></span><span class="pill blue">Session '+DB.school.session+'</span></div>'+
+    DB.feeBands.map(function(b,i){
+      return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)"><b style="flex:1">'+b.label+'</b>'+
+      '<span class="muted small">'+DB.students.filter(function(s){return s.cls>=b.from&&s.cls<=b.to;}).length+' students</span>'+
+      '<input class="marks-input" style="width:104px" type="number" step="100" value="'+b.amount+'" onchange="App.setFeeBand('+i+',this.value)" aria-label="Fee for '+b.label+'"></div>';
+    }).join("")+
+    '<p class="small muted" style="margin:10px 0 0">Changing a band updates every student in it. Sibling discount 10%, merit scholarship up to 100% — set per student from their profile.</p></div>';
+  html+='<div class="card"><div class="card-head"><h3>Collection progress</h3></div>'+
+    '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div>'+donutChart([{value:ft.collected,color:"#1d9e75"},{value:ft.pending,color:"#f0ad2e"}],140,pct+"%","collected")+'</div>'+
+    '<div style="flex:1;min-width:160px">'+
+    hBars([{label:"Paid",value:DB.students.filter(function(s){return feeStatus(s)==="Paid";}).length,display:DB.students.filter(function(s){return feeStatus(s)==="Paid";}).length,color:"linear-gradient(90deg,#1d9e75,#35c48d)"},
+           {label:"Partial",value:DB.students.filter(function(s){return feeStatus(s)==="Partial";}).length,display:DB.students.filter(function(s){return feeStatus(s)==="Partial";}).length,color:"linear-gradient(90deg,#e8833a,#f0ad2e)"},
+           {label:"Pending",value:DB.students.filter(function(s){return feeStatus(s)==="Pending";}).length,display:DB.students.filter(function(s){return feeStatus(s)==="Pending";}).length,color:"linear-gradient(90deg,#d64545,#e8833a)"}])+
+    '<p class="small muted" style="margin:8px 0 0">Deadline extended to 31 December without late charges.</p></div></div></div></div>';
+  html+='<div class="toolbar"><div class="grow"><input class="input" placeholder="Search student…" value="'+esc(state.feeQ)+'" oninput="App.feeSearch(this.value)"></div>'+
+    '<select class="input" style="width:auto" onchange="App.feeStatusFilter(this.value)"><option value="all">All statuses</option>'+
+    ["Paid","Partial","Pending"].map(function(s){return '<option'+(state.feeStatus===s?" selected":"")+'>'+s+'</option>';}).join("")+'</select>'+
+    '<button class="btn" onclick="App.exportFees()">'+icon("download",16)+' Export CSV</button></div>';
+  html+='<div class="card" style="padding:6px 12px"><table><thead><tr><th>Student</th><th class="hide-m">Fee</th><th class="hide-m">Due</th><th class="hide-m">Paid</th><th>Balance</th><th class="hide-m">Status</th><th></th></tr></thead><tbody>';
+  if(!list.length)html+='<tr><td colspan="7"><div class="empty"><b>No records match</b>Try another filter.</div></td></tr>';
+  list.slice(0,50).forEach(function(s){
+    html+='<tr><td>'+personCell(s.name,classLabel(s)+(s.discount?" · "+s.discount+"% off":""))+'</td>'+
+      '<td class="hide-m">'+pkr(s.fee)+'</td><td class="hide-m">'+pkr(dueOf(s))+'</td><td class="hide-m">'+pkr(s.paid)+'</td>'+
+      '<td><b>'+pkr(dueOf(s)-s.paid)+'</b></td><td class="hide-m">'+statusPill(feeStatus(s))+'</td>'+
+      '<td style="white-space:nowrap"><button class="btn sm" onclick="App.challan(\''+s.id+'\')">Challan</button> '+
+      (feeStatus(s)!=="Paid"?'<button class="btn sm primary" onclick="App.recordPayment(\''+s.id+'\')">Collect</button>':'')+'</td></tr>';
+  });
+  html+='</tbody></table></div><p class="small muted" style="margin-top:10px">'+list.length+' fee records shown, largest balance first.</p>';
+  return html;
+}
+
+/* ============ Timetable ============ */
+function timetableGrid(cls,editable){
+  var days=["Mon","Tue","Wed","Thu","Fri"],times=["8:00","8:45","9:30","10:35","11:20","12:05"];
+  var html='<div class="tt-grid"><div class="hd"></div>'+times.map(function(t,i){return '<div class="hd tt-p'+(i+1)+'">P'+(i+1)+'<br><span style="text-transform:none;letter-spacing:0">'+t+'</span></div>';}).join("");
+  days.forEach(function(d){
+    html+='<div class="hd">'+d+'</div>';
+    DB.timetable[cls][d].forEach(function(cell,p){
+      var inner='<b>'+esc(cell.subject)+'</b><span>'+esc(teacherName(cell.teacherId).replace(/^(Mr\.|Mrs\.|Miss)\s+/,""))+'</span>';
+      html+=editable
+        ?'<button class="tt-cell tt-p'+(p+1)+'" onclick="App.editPeriod('+cls+',\''+d+'\','+p+')">'+inner+'</button>'
+        :'<div class="tt-cell tt-p'+(p+1)+'">'+inner+'</div>';
+    });
+  });
+  html+='</div><p class="small muted" style="margin-top:12px">Break 10:15–10:35 · School ends 12:50 (Fri 12:00). '+(editable?"Tap any period to change subject or teacher — clashes with other classes are flagged before saving.":"")+'</p>';
+  return html;
+}
+function viewTimetable(){
+  var clsOpts="";for(var c=1;c<=10;c++)clsOpts+='<option value="'+c+'"'+(state.ttCls===c?" selected":"")+'>Class '+c+'</option>';
+  var editable=state.role==="admin"||state.role==="teacher";
+  return '<div class="toolbar"><select class="input" style="width:auto" onchange="App.ttCls(this.value)">'+clsOpts+'</select>'+
+    '<span class="pill blue">Sections A &amp; B share this schedule</span></div>'+
+    '<div class="card"><div class="card-head"><h3>Class '+state.ttCls+' — weekly timetable</h3></div>'+timetableGrid(state.ttCls,editable)+'</div>';
+}
+
+/* ============ Library ============ */
+function viewLibrary(){
+  var q=state.bookQ.toLowerCase();
+  var list=DB.books.filter(function(b){return !q||b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.cat.toLowerCase().includes(q);});
+  var totalCopies=DB.books.reduce(function(a,b){return a+b.copies;},0);
+  var issued=DB.books.reduce(function(a,b){return a+b.issued;},0);
+  var html='<div class="grid g4" style="margin-bottom:16px">'+
+    statCard("book","rgba(14,138,150,.13)","#0b6e79",DB.books.length,"Titles in catalogue")+
+    statCard("classes","rgba(124,92,191,.14)","#7c5cbf",totalCopies,"Total copies")+
+    statCard("users","rgba(240,173,46,.18)","#9a6a00",issued,"Currently issued")+
+    statCard("check","rgba(29,158,117,.13)","#1d9e75",totalCopies-issued,"On the shelf")+'</div>';
+  html+='<div class="toolbar"><div class="grow"><input class="input" placeholder="Search title, author or category…" value="'+esc(state.bookQ)+'" oninput="App.bookSearch(this.value)"></div>'+
+    (state.role!=="student"?'<button class="btn primary" onclick="App.addBook()">'+icon("plus",16)+' Add book</button>':'')+'</div>';
+  html+='<div class="card" style="padding:6px 12px"><table><thead><tr><th>Book</th><th class="hide-m">Category</th><th class="hide-m">Copies</th><th>Available</th><th></th></tr></thead><tbody>';
+  if(!list.length)html+='<tr><td colspan="5"><div class="empty"><b>No books match</b>Try another search.</div></td></tr>';
+  list.forEach(function(b){
+    var avail=b.copies-b.issued;
+    html+='<tr><td><b>'+esc(b.title)+'</b><br><span class="small muted">'+esc(b.author)+(b.issuedTo?' · last issued to '+esc(b.issuedTo):'')+'</span></td>'+
+      '<td class="hide-m"><span class="pill purple">'+esc(b.cat)+'</span></td><td>'+b.copies+'</td>'+
+      '<td>'+(avail>0?'<span class="pill green">'+avail+' available</span>':'<span class="pill red">All issued</span>')+'</td>'+
+      '<td style="white-space:nowrap">'+(state.role!=="student"
+        ?'<button class="btn sm" '+(avail?"":"disabled style=\"opacity:.45\"")+' onclick="App.issueBook(\''+b.id+'\')">Issue</button> '+
+         '<button class="btn sm" '+(b.issued?"":"disabled style=\"opacity:.45\"")+' onclick="App.returnBook(\''+b.id+'\')">Return</button>'
+        :'<span class="small muted">'+b.issued+' issued</span>')+'</td></tr>';
+  });
+  html+='</tbody></table></div>';
+  return html;
+}
+
+/* ============ Transport ============ */
+function viewTransport(){
+  var riders=DB.students.filter(function(s){return s.route;}).length;
+  var html='<div class="grid g4" style="margin-bottom:16px">'+
+    statCard("bus","rgba(14,138,150,.13)","#0b6e79",DB.routes.length,"Active routes")+
+    statCard("users","rgba(29,158,117,.13)","#1d9e75",riders,"Students riding")+
+    statCard("wallet","rgba(240,173,46,.18)","#9a6a00",pkrShort(DB.students.reduce(function(a,s){var r=DB.routes.find(function(x){return x.id===s.route;});return a+(r?r.fee:0);},0)),"Monthly transport income")+
+    statCard("check","rgba(124,92,191,.14)","#7c5cbf","6 / 6","Vehicles roadworthy")+'</div>';
+  html+='<div class="grid g3">'+DB.routes.map(function(r){
+    var kids=DB.students.filter(function(s){return s.route===r.id;});
+    var pct=Math.round(kids.length/r.capacity*100);
+    return '<div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:rgba(14,138,150,.13);color:#0b6e79;display:grid;place-items:center">'+icon("bus",20)+'</span>'+
+      '<div><b>'+esc(r.name)+'</b><br><span class="small muted">'+esc(r.area)+'</span></div></div>'+
+      '<div class="kv" style="margin-top:12px"><span>Driver</span><b>'+esc(r.driver)+'</b></div>'+
+      '<div class="kv"><span>Vehicle</span><b>'+esc(r.vehicle)+'</b></div>'+
+      '<div class="kv"><span>Monthly fare</span><b>'+pkr(r.fee)+'</b></div>'+
+      '<div class="small" style="display:flex;justify-content:space-between;margin-top:12px"><span class="muted bold">Seats filled</span><b>'+kids.length+' / '+r.capacity+'</b></div>'+
+      '<div class="progress" style="margin:5px 0 12px"><i style="width:'+Math.min(pct,100)+'%'+(pct>90?';background:linear-gradient(90deg,#d64545,#e8833a)':'')+'"></i></div>'+
+      '<div style="display:flex;gap:8px"><button class="btn sm" onclick="App.routeStudents('+r.id+')">View riders</button>'+
+      '<button class="btn sm" onclick="App.assignRoute('+r.id+')">Assign student</button></div></div>';
+  }).join("")+'</div>';
+  return html;
+}
+
+/* ============ Notices ============ */
+function viewNotices(){
+  var q=state.noticeQ.toLowerCase();
+  var list=DB.notices.filter(function(n){return !q||n.title.toLowerCase().includes(q)||n.body.toLowerCase().includes(q);});
+  var html='<div class="toolbar"><div class="grow"><input class="input" placeholder="Search notices…" value="'+esc(state.noticeQ)+'" oninput="App.noticeSearch(this.value)"></div>'+
+    (state.role==="admin"||state.role==="teacher"?'<button class="btn primary" onclick="App.addNotice()">'+icon("plus",16)+' Post notice</button>':'')+'</div>';
+  html+='<div class="card">'+(list.length?list.map(function(n){
+    return '<div style="position:relative">'+noticeItem(n)+
+      (state.role==="admin"?'<button class="btn sm danger" style="position:absolute;right:0;top:10px" onclick="App.deleteNotice('+n.id+')">Delete</button>':'')+'</div>';
+  }).join(""):'<div class="empty"><b>No notices match</b>Try another search.</div>')+'</div>';
+  html+='<div class="card" style="margin-top:16px"><div class="card-head"><h3>Upcoming events</h3></div>'+
+    [["9 Jan","Parent–teacher meeting · Classes 9–10","9:00 AM – 12:00 PM"],
+     ["15 Jan","Annual science exhibition","Main hall · Classes 6–10"],
+     ["22 Jan","Inter-house cricket final","School ground"],
+     ["2 Feb","Term 2 assessments begin","All classes"]]
+    .map(function(e){return '<div class="kv"><span><b style="color:var(--ink)">'+e[1]+'</b><br>'+e[2]+'</span><span class="pill amber">'+e[0]+'</span></div>';}).join("")+'</div>';
+  return html;
+}
+
+/* ============ Finance ============ */
+function viewFinance(){
+  var payroll=DB.teachers.reduce(function(a,t){return a+t.salary;},0);
+  var paidPayroll=DB.teachers.filter(function(t){return t.paid;}).reduce(function(a,t){return a+t.salary;},0);
+  var expenses=DB.expenses.reduce(function(a,e){return a+e.amount;},0);
+  var ft=feeTotals();
+  var byCat={};DB.expenses.forEach(function(e){byCat[e.cat]=(byCat[e.cat]||0)+e.amount;});
+  var catRows=Object.keys(byCat).map(function(k){return{label:k,value:byCat[k],display:pkrShort(byCat[k])};}).sort(function(a,b){return b.value-a.value;});
+  var html='<div class="grid g4" style="margin-bottom:16px">'+
+    statCard("wallet","rgba(29,158,117,.13)","#1d9e75",pkrShort(ft.collected),"Fee income · December")+
+    statCard("teacher","rgba(124,92,191,.14)","#7c5cbf",pkrShort(payroll),"Monthly payroll · "+DB.teachers.length+" staff")+
+    statCard("chart","rgba(214,69,69,.12)","#d64545",pkrShort(expenses),"Expenses this month")+
+    statCard("check","rgba(14,138,150,.13)","#0b6e79",pkrShort(ft.collected-payroll-expenses),"Operating surplus")+'</div>';
+  html+='<div class="grid g2" style="align-items:start">';
+  html+='<div class="card"><div class="card-head"><h3>Expenses by category</h3><span class="spacer"></span><button class="btn sm primary" onclick="App.addExpense()">'+icon("plus",14)+' Add expense</button></div>'+
+    hBars(catRows)+
+    '<table style="margin-top:12px"><thead><tr><th>Expense</th><th class="hide-m">Date</th><th style="text-align:right">Amount</th></tr></thead><tbody>'+
+    DB.expenses.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).map(function(e){
+      return '<tr><td><b>'+esc(e.label)+'</b><br><span class="small muted">'+esc(e.cat)+'</span></td><td class="hide-m muted">'+fmtDate(e.date)+'</td><td style="text-align:right"><b>'+pkr(e.amount)+'</b></td></tr>';
+    }).join("")+'</tbody></table></div>';
+  html+='<div class="card"><div class="card-head"><h3>Payroll — December</h3><span class="spacer"></span><span class="pill '+(paidPayroll===payroll?"green":"orange")+'">'+pkrShort(paidPayroll)+' of '+pkrShort(payroll)+' paid</span></div>'+
+    '<div class="progress" style="margin-bottom:12px"><i style="width:'+Math.round(paidPayroll/payroll*100)+'%"></i></div>'+
+    '<table><thead><tr><th>Teacher</th><th>Salary</th><th></th></tr></thead><tbody>'+
+    DB.teachers.map(function(t){
+      return '<tr><td>'+personCell(t.name,t.subject)+'</td><td><b>'+pkr(t.salary)+'</b></td>'+
+      '<td style="text-align:right">'+(t.paid?'<span class="pill green">Paid</span>':'<button class="btn sm primary" onclick="App.paySalary(\''+t.id+'\')">Pay now</button>')+'</td></tr>';
+    }).join("")+'</tbody></table></div></div>';
+  return html;
+}
+
+/* ============ Settings ============ */
+function viewSettings(){
+  var perms=[
+    ["Dashboard & charts",1,1,0,0],["Students & profiles",1,1,0,0],["Attendance marking",1,1,0,0],
+    ["Exams & marks entry",1,1,0,0],["Fees & challans",1,0,1,0],["Timetable",1,1,1,1],
+    ["Library issue / return",1,1,0,0],["Transport & routes",1,0,0,0],["Notices",1,1,1,1],
+    ["Expenses & payroll",1,0,0,0],["Settings & roles",1,0,0,0]
+  ];
+  function yn(v){return v?'<span class="pill green">Yes</span>':'<span class="pill grey">No</span>';}
+  return '<div class="grid g2" style="align-items:start">'+
+  '<div class="card"><div class="card-head"><h3>School profile</h3></div>'+
+    '<label class="f">School / campus name</label><input class="input" id="set-name" value="'+esc(DB.school.name)+'" style="margin-bottom:14px">'+
+    '<label class="f">City</label><input class="input" id="set-city" value="'+esc(DB.school.city)+'" style="margin-bottom:14px">'+
+    '<label class="f">Academic session</label><input class="input" id="set-session" value="'+esc(DB.school.session)+'" style="margin-bottom:18px">'+
+    '<div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn primary" onclick="App.saveSettings()">Save profile</button>'+
+    '<button class="btn" onclick="App.toggleTheme()">'+icon(state.dark?"sun":"moon",16)+' '+(state.dark?"Light mode":"Dark mode")+'</button>'+
+    '<button class="btn danger" onclick="App.resetData()">Reset demo data</button></div>'+
+    '<p class="small muted" style="margin-top:16px">Currency: PKR · Fee cycle: monthly · Late fee: waived until 31 December · Sibling discount 10% · Merit scholarships up to 100%.</p></div>'+
+  '<div class="card"><div class="card-head"><h3>Role permissions</h3><span class="spacer"></span><span class="small muted">Switch role from the top bar to preview</span></div>'+
+    '<table><thead><tr><th>Module</th><th>Admin</th><th>Teacher</th><th>Parent</th><th>Student</th></tr></thead><tbody>'+
+    perms.map(function(p){return '<tr><td><b>'+p[0]+'</b></td><td>'+yn(p[1])+'</td><td>'+yn(p[2])+'</td><td>'+yn(p[3])+'</td><td>'+yn(p[4])+'</td></tr>';}).join("")+
+    '</tbody></table></div></div>';
+}
+
+/* ============ Parent portal & student view ============ */
+function portalStudent(){
+  if(!state.portalStudent)state.portalStudent=DB.students.find(function(s){return s.cls===8;}).id;
+  return DB.students.find(function(s){return s.id===state.portalStudent;})||DB.students[0];
+}
+function studentPicker(currentId){
+  var opts=DB.students.slice().sort(function(a,b){return a.cls-b.cls||a.name.localeCompare(b.name);})
+    .map(function(s){return '<option value="'+s.id+'"'+(s.id===currentId?" selected":"")+'>'+esc(s.name)+' — '+classLabel(s)+'</option>';}).join("");
+  return '<select class="input" style="width:auto;max-width:100%" onchange="App.portalPick(this.value)" aria-label="Choose student">'+opts+'</select>';
+}
+function resultTable(s){
+  return '<table><thead><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead><tbody>'+
+    SUBJECTS.map(function(sub){var m=s.marks[sub];return '<tr><td><b>'+sub+'</b></td><td>'+m+' / 100</td><td><span class="pill '+(m>=80?"green":m>=60?"blue":m>=50?"orange":"red")+'">'+gradeOf(m)+'</span></td></tr>';}).join("")+
+    '<tr><td><b>Total</b></td><td><b>'+totalMarks(s)+' / 700</b></td><td><span class="pill amber">'+gradeOf(Math.round(totalMarks(s)/7))+' · Position '+positionOf(s)+'</span></td></tr></tbody></table>';
+}
+function viewPortal(){
+  var s=portalStudent(),pct=Math.round(totalMarks(s)/7);
+  var html='<section class="hero"><h2 class="serif">'+esc(s.name.split(" ")[0])+' is doing well this term.</h2>'+
+    '<p>'+classLabel(s)+' · Roll '+s.roll+' · Position '+positionOf(s)+' in class with a '+pct+'% average. Attendance, fees, results and notices — all in one place for '+esc(s.guardian)+'.</p></section>';
+  html+='<div class="toolbar"><span class="bold small muted">VIEWING STUDENT</span>'+studentPicker(s.id)+
+    '<span class="spacer"></span><button class="btn" onclick="App.challan(\''+s.id+'\')">'+icon("wallet",16)+' Fee challan</button>'+
+    '<button class="btn" onclick="App.resultCard(\''+s.id+'\')">'+icon("award",16)+' Result card</button></div>';
+  html+='<div class="grid g3" style="margin-bottom:16px">'+
+    '<div class="card" style="text-align:center"><h3 style="margin-bottom:8px">Attendance this term</h3>'+
+      donutChart([{value:s.attPct,color:"#1d9e75"},{value:100-s.attPct,color:"#e8833a"}],150,s.attPct+"%","present")+
+      '<p class="small muted" style="margin:6px 0 0">Today: '+attPill(s.att)+'</p></div>'+
+    '<div class="card"><div class="card-head"><h3>December fee</h3><span class="spacer"></span>'+statusPill(feeStatus(s))+'</div>'+
+      '<div class="kv"><span>Monthly fee</span><b>'+pkr(s.fee)+'</b></div>'+
+      (s.discount?'<div class="kv"><span>Discount ('+s.discount+'%)</span><b>− '+pkr(s.fee-dueOf(s))+'</b></div>':'')+
+      '<div class="kv"><span>Amount due</span><b>'+pkr(dueOf(s))+'</b></div>'+
+      '<div class="kv"><span>Paid</span><b>'+pkr(s.paid)+'</b></div>'+
+      '<div class="kv"><span>Balance</span><b>'+pkr(dueOf(s)-s.paid)+'</b></div>'+
+      '<button class="btn primary" style="margin-top:14px;width:100%;justify-content:center" onclick="App.challan(\''+s.id+'\')">View &amp; download challan</button></div>'+
+    '<div class="card"><div class="card-head"><h3>December result</h3><span class="spacer"></span><span class="pill amber">'+gradeOf(pct)+' · '+pct+'%</span></div>'+resultTable(s)+'</div>'+
+    '</div>';
+  html+='<div class="grid g2" style="align-items:start">'+
+    '<div class="card"><div class="card-head"><h3>Class timetable</h3></div>'+timetableGrid(s.cls,false)+'</div>'+
+    '<div class="card"><div class="card-head"><h3>School notices</h3></div>'+DB.notices.slice(0,4).map(noticeItem).join("")+'</div></div>';
+  return html;
+}
+function viewMyDay(){
+  var s=portalStudent(),pct=Math.round(totalMarks(s)/7);
+  var html='<section class="hero"><h2 class="serif">Assalam-o-Alaikum, '+esc(s.name.split(" ")[0])+'.</h2>'+
+    '<p>'+classLabel(s)+' · Roll '+s.roll+' · You are position '+positionOf(s)+' in your class. Winter break starts tomorrow — finish today\'s homework and enjoy the holidays.</p>'+
+    '<div class="hero-stats"><div><b>'+s.attPct+'%</b><span>Attendance</span></div><div><b>'+pct+'%</b><span>Exam average</span></div><div><b>'+gradeOf(pct)+'</b><span>Overall grade</span></div></div></section>';
+  html+='<div class="toolbar"><span class="bold small muted">I AM</span>'+studentPicker(s.id)+'</div>';
+  html+='<div class="grid g2" style="align-items:start">'+
+    '<div class="card"><div class="card-head"><h3>Homework diary</h3></div>'+
+    DB.homework.map(function(h){return '<div class="kv"><span><b style="color:var(--ink)">'+esc(h.subject)+'</b><br>'+esc(h.task)+'</span><span class="pill blue">Due '+esc(h.due)+'</span></div>';}).join("")+
+    '<div class="card-head" style="margin-top:20px"><h3>My December result</h3></div>'+resultTable(s)+'</div>'+
+    '<div><div class="card" style="margin-bottom:16px"><div class="card-head"><h3>My timetable</h3></div>'+timetableGrid(s.cls,false)+'</div>'+
+    '<div class="card"><div class="card-head"><h3>Notices for you</h3></div>'+DB.notices.slice(0,3).map(noticeItem).join("")+'</div></div></div>';
+  return html;
+}
+
+/* ============ UI plumbing ============ */
+function $(id){return document.getElementById(id);}
+var modalSubmit=null;
+function openModal(title,bodyHtml,submitLabel,onSubmit,wide){
+  $("modal-box").className="modal-box"+(wide?" wide":"");
+  $("modal-box").innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><h3 style="font-size:19px">'+esc(title)+'</h3>'+
+    '<button class="icon-btn x" type="button" onclick="App.closeModal()" aria-label="Close">'+icon("x",17)+'</button></div>'+
+    (onSubmit?'<form onsubmit="return App.submitModal(event)">'+bodyHtml+
+      '<div style="display:flex;gap:9px;justify-content:flex-end;margin-top:20px"><button class="btn" type="button" onclick="App.closeModal()">Cancel</button>'+
+      '<button class="btn primary" type="submit">'+esc(submitLabel||"Save")+'</button></div></form>'
+      :bodyHtml);
+  modalSubmit=onSubmit||null;
+  $("modal").classList.add("open");
+  var first=$("modal-box").querySelector("input,select,textarea");
+  if(first)setTimeout(function(){first.focus();},40);
+}
+function fld(label,inner){return '<div><label class="f">'+label+'</label>'+inner+'</div>';}
+function inp(id,val,type,extra){return '<input class="input" id="'+id+'" type="'+(type||"text")+'" value="'+esc(val==null?"":val)+'" '+(extra||"")+'>';}
+function sel(id,options,val){
+  return '<select class="input" id="'+id+'">'+options.map(function(o){
+    var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;
+    return '<option value="'+esc(v)+'"'+(String(v)===String(val)?" selected":"")+'>'+esc(l)+'</option>';
+  }).join("")+'</select>';
+}
+function downloadFile(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},300);
+}
+function csvEscape(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function barcode(seedStr){
+  var bars="",h=7;
+  for(var i=0;i<42;i++){h=(h*31+seedStr.charCodeAt(i%seedStr.length)+i*13)%97;bars+='<span style="display:inline-block;width:'+(h%3+1)+'px;height:38px;background:#12262b;margin-right:'+(h%4+1)+'px"></span>';}
+  return '<div style="line-height:0" aria-hidden="true">'+bars+'</div>';
+}
+function printableDoc(title,inner){
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
+  '<style>body{font-family:Georgia,serif;color:#12262b;padding:32px;max-width:760px;margin:auto}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px;text-align:left}.head{background:#062f36;color:#fff;padding:18px;border-radius:12px}</style></head><body>'+inner+'</body></html>';
+}
+function cardActions(fileName,docHtml){
+  window._lastDoc={name:fileName,html:docHtml};
+  return '<div style="display:flex;gap:9px;justify-content:center;margin-top:18px;flex-wrap:wrap">'+
+    '<button class="btn primary" onclick="App.downloadDoc()">'+icon("download",16)+' Download</button>'+
+    '<button class="btn" onclick="App.closeModal()">Close</button></div>';
+}
+
+var App={
+  toast:function(msg,warn){
+    var t=document.createElement("div");t.className="toast"+(warn?" warn":"");
+    t.innerHTML=icon(warn?"alert":"check",17)+esc(msg);
+    $("toasts").appendChild(t);
+    setTimeout(function(){t.style.opacity="0";setTimeout(function(){t.remove();},250);},3200);
+  },
+  go:function(view){state.view=view;App.closeSidebar();render();window.scrollTo(0,0);},
+  openSidebar:function(){$("sidebar").classList.add("open");$("scrim").classList.add("open");},
+  closeSidebar:function(){$("sidebar").classList.remove("open");$("scrim").classList.remove("open");},
+  closeDrawer:function(){$("drawer").classList.remove("open");$("overlay").classList.remove("open");},
+  closeModal:function(){$("modal").classList.remove("open");modalSubmit=null;},
+  submitModal:function(e){e.preventDefault();if(modalSubmit)modalSubmit();return false;},
+  toggleTheme:function(){
+    state.dark=!state.dark;document.body.classList.toggle("dark",state.dark);
+    $("theme-btn").innerHTML=icon(state.dark?"sun":"moon",18);
+    if(state.view==="settings")render();
+  },
+  setRole:function(role){
+    state.role=role;
+    state.view=role==="parent"?"portal":role==="student"?"myday":"dashboard";
+    $("role-avatar").textContent=role[0].toUpperCase();
+    render();
+    App.toast("Viewing as "+role[0].toUpperCase()+role.slice(1)+" — menu updated");
+  },
+  /* Search */
+  openSearch:function(){$("cmdk").classList.add("open");$("cmdk-input").value="";App.searchResults("");setTimeout(function(){$("cmdk-input").focus();},40);},
+  closeSearch:function(){$("cmdk").classList.remove("open");},
+  searchResults:function(q){
+    q=q.toLowerCase();var out=[];
+    DB.students.filter(function(s){return !q||s.name.toLowerCase().includes(q)||s.id.toLowerCase().includes(q);}).slice(0,6)
+      .forEach(function(s){out.push({icon:"users",title:s.name,sub:classLabel(s)+" · "+s.id,fn:"App.searchStudent('"+s.id+"')"});});
+    DB.teachers.filter(function(t){return q&&t.name.toLowerCase().includes(q);}).slice(0,3)
+      .forEach(function(t){out.push({icon:"teacher",title:t.name,sub:t.subject+" teacher",fn:"App.searchGo('teachers')"});});
+    DB.books.filter(function(b){return q&&b.title.toLowerCase().includes(q);}).slice(0,3)
+      .forEach(function(b){out.push({icon:"book",title:b.title,sub:"Library · "+(b.copies-b.issued)+" available",fn:"App.searchGo('library')"});});
+    DB.notices.filter(function(n){return q&&n.title.toLowerCase().includes(q);}).slice(0,3)
+      .forEach(function(n){out.push({icon:"bell",title:n.title,sub:"Notice · "+fmtDate(n.date),fn:"App.searchGo('notices')"});});
+    $("cmdk-results").innerHTML=out.length?out.map(function(r){
+      return '<button onclick="'+r.fn+'"><span style="color:var(--teal)">'+icon(r.icon,18)+'</span><span><b>'+esc(r.title)+'</b><br><span class="small muted">'+esc(r.sub)+'</span></span></button>';
+    }).join(""):'<div class="empty"><b>Nothing found</b>Try a student name or ID like S042.</div>';
+  },
+  searchStudent:function(id){App.closeSearch();state.view="students";render();App.studentDrawer(id);},
+  searchGo:function(view){App.closeSearch();App.go(view);},
+  /* Students */
+  stuSearch:function(v){state.stuQ=v;render();},
+  stuCls:function(v){state.stuCls=v;render();},
+  stuSec:function(v){state.stuSec=v;render();},
+  studentDrawer:function(id){
+    var s=DB.students.find(function(x){return x.id===id;});if(!s)return;
+    $("drawer").innerHTML=studentDrawerHtml(s);
+    $("drawer").classList.add("open");$("overlay").classList.add("open");
+  },
+  studentForm:function(s){
+    var clsOpts=[];for(var c=1;c<=10;c++)clsOpts.push([c,"Class "+c]);
+    var routeOpts=[[0,"Own arrangement"]].concat(DB.routes.map(function(r){return[r.id,r.name];}));
+    return '<div class="form-grid">'+
+      fld("Full name",inp("f-name",s?s.name:"","text","required placeholder=\"e.g. Ahmed Raza\""))+
+      fld("Gender",sel("f-gender",["Boy","Girl"],s?s.gender:"Boy"))+
+      fld("Class",sel("f-cls",clsOpts,s?s.cls:1))+
+      fld("Section",sel("f-sec",["A","B"],s?s.sec:"A"))+
+      fld("Guardian name",inp("f-guardian",s?s.guardian:"","text","required"))+
+      fld("Guardian phone",inp("f-phone",s?s.phone:"","tel","placeholder=\"03xx-xxxxxxx\""))+
+      fld("Discount / scholarship",sel("f-discount",[[0,"None"],[10,"10% sibling"],[25,"25%"],[50,"50% merit"],[100,"100% full scholarship"]],s?s.discount:0))+
+      fld("Transport route",sel("f-route",routeOpts,s?s.route:0))+
+      '</div>';
+  },
+  readStudentForm:function(s){
+    s.name=$("f-name").value.trim();s.gender=$("f-gender").value;
+    s.cls=+$("f-cls").value;s.sec=$("f-sec").value;
+    s.guardian=$("f-guardian").value.trim();s.phone=$("f-phone").value.trim()||s.phone||"03xx-0000000";
+    s.discount=+$("f-discount").value;s.route=+$("f-route").value;
+    var band=DB.feeBands.find(function(b){return s.cls>=b.from&&s.cls<=b.to;});
+    s.fee=band?band.amount:feeForClass(s.cls);
+    return s;
+  },
+  addStudent:function(){
+    openModal("Admit a new student",App.studentForm(null),"Admit student",function(){
+      var maxId=Math.max.apply(null,DB.students.map(function(s){return +s.id.slice(1);}));
+      var s={id:"S"+String(maxId+1).padStart(3,"0"),roll:1,paid:0,att:"P",attPct:100,marks:{},ability:72,joined:"Dec 2026",blood:"O+"};
+      SUBJECTS.forEach(function(sub){s.marks[sub]=72;});
+      App.readStudentForm(s);
+      s.roll=DB.students.filter(function(x){return x.cls===s.cls&&x.sec===s.sec;}).length+1;
+      DB.students.push(s);App.closeModal();state.view="students";render();
+      App.toast(s.name+" admitted to "+classLabel(s)+" ("+s.id+")");
+      App.studentDrawer(s.id);
+    });
+  },
+  editStudent:function(id){
+    var s=DB.students.find(function(x){return x.id===id;});
+    openModal("Edit "+s.name,App.studentForm(s),"Save changes",function(){
+      App.readStudentForm(s);App.closeModal();render();App.studentDrawer(s.id);
+      App.toast("Profile updated for "+s.name);
+    });
+  },
+  deleteStudent:function(id){
+    var s=DB.students.find(function(x){return x.id===id;});
+    openModal("Remove "+s.name+"?",'<p class="muted">This removes the student record, fee balance and results from School O Pro. This cannot be undone.</p>',"Remove student",function(){
+      DB.students=DB.students.filter(function(x){return x.id!==id;});
+      App.closeModal();App.closeDrawer();render();App.toast(s.name+" removed",true);
+    });
+  },
+  exportStudents:function(){
+    var rows=[["ID","Name","Class","Section","Roll","Gender","Guardian","Phone","Attendance %","Monthly fee","Discount %","Fee status"]];
+    DB.students.forEach(function(s){rows.push([s.id,s.name,s.cls,s.sec,s.roll,s.gender,s.guardian,s.phone,s.attPct,s.fee,s.discount,feeStatus(s)]);});
+    downloadFile("school-o-pro-students.csv",rows.map(function(r){return r.map(csvEscape).join(",");}).join("\n"),"text/csv");
+    App.toast("Students CSV downloaded ("+DB.students.length+" rows)");
+  },
+  /* Cards & challan */
+  idCard:function(id){
+    var s=DB.students.find(function(x){return x.id===id;});
+    var inner='<div class="idcard"><div class="id-head"><div style="width:40px;height:40px;border-radius:11px;background:#f0ad2e;display:grid;place-items:center;color:#4a3200">'+icon("cap",22)+'</div>'+
+      '<div><b style="font-size:16px">School O Pro</b><br><span style="font-size:12px;opacity:.85">'+esc(DB.school.name)+' · '+esc(DB.school.city)+'</span></div></div>'+
+      '<div style="padding:18px;display:flex;gap:16px"><div class="avatar" style="width:74px;height:74px;font-size:26px;border-radius:16px;background:'+avaColor(s.name)+'">'+initials(s.name)+'</div>'+
+      '<div><b style="font-size:18px">'+esc(s.name)+'</b><br><span style="color:#64757a;font-size:13px">'+s.id+' · '+classLabel(s)+' · Roll '+s.roll+'</span><br>'+
+      '<span style="font-size:13px">Guardian: '+esc(s.guardian)+'</span><br><span style="font-size:13px">Phone: '+s.phone+' · Blood: '+s.blood+'</span></div></div>'+
+      '<div style="padding:0 18px 16px;display:flex;justify-content:space-between;align-items:flex-end">'+barcode(s.id+s.name)+
+      '<span style="font-size:11px;color:#64757a">Session '+DB.school.session+'</span></div></div>';
+    var doc=printableDoc("ID Card — "+s.name,'<div class="head"><h2 style="margin:0">School O Pro — '+esc(DB.school.name)+'</h2></div><h3>Student ID Card</h3>'+
+      '<table><tr><th>Name</th><td>'+esc(s.name)+'</td></tr><tr><th>ID</th><td>'+s.id+'</td></tr><tr><th>Class</th><td>'+classLabel(s)+' · Roll '+s.roll+'</td></tr>'+
+      '<tr><th>Guardian</th><td>'+esc(s.guardian)+' · '+s.phone+'</td></tr><tr><th>Blood group</th><td>'+s.blood+'</td></tr><tr><th>Session</th><td>'+DB.school.session+'</td></tr></table>');
+    openModal("Student ID card",'<div id="printable">'+inner+'</div>'+cardActions("id-card-"+s.id+".html",doc),null,null);
+  },
+  resultCard:function(id){
+    var s=DB.students.find(function(x){return x.id===id;});
+    var pct=Math.round(totalMarks(s)/7);
+    var rows=SUBJECTS.map(function(sub){var m=s.marks[sub];return '<tr><td><b>'+sub+'</b></td><td>'+m+' / 100</td><td>'+gradeOf(m)+'</td></tr>';}).join("");
+    var inner='<div class="challan"><div style="text-align:center;border-bottom:2px solid #062f36;padding-bottom:12px;margin-bottom:14px">'+
+      '<div class="serif" style="font-size:23px;font-weight:700;color:#062f36">School O Pro</div>'+
+      '<div style="color:#64757a;font-size:13px">'+esc(DB.school.name)+', '+esc(DB.school.city)+' · Session '+DB.school.session+'</div>'+
+      '<b style="letter-spacing:.12em;font-size:12px">DECEMBER RESULT CARD</b></div>'+
+      '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px"><span><b>'+esc(s.name)+'</b> · '+s.id+'</span><span>'+classLabel(s)+' · Roll '+s.roll+'</span></div>'+
+      '<table><thead><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead><tbody>'+rows+
+      '<tr><td><b>Total</b></td><td><b>'+totalMarks(s)+' / 700</b></td><td><b>'+gradeOf(pct)+'</b></td></tr></tbody></table>'+
+      '<div style="display:flex;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px"><span>Average <b>'+pct+'%</b></span><span>Position <b>'+positionOf(s)+'</b> in class</span><span>Attendance <b>'+s.attPct+'%</b></span></div>'+
+      '<p style="color:#64757a;font-size:13px;margin:14px 0 0">'+(pct>=80?"Excellent work — keep it up.":pct>=60?"Good progress. Focus on weaker subjects next term.":"Needs support — please meet the class teacher at PTM.")+'</p></div>';
+    var doc=printableDoc("Result Card — "+s.name,'<div class="head"><h2 style="margin:0">School O Pro — December Result Card</h2><p>'+esc(s.name)+' · '+classLabel(s)+' · Roll '+s.roll+'</p></div>'+
+      '<table><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr>'+rows+'<tr><td><b>Total</b></td><td><b>'+totalMarks(s)+' / 700 ('+pct+'%)</b></td><td><b>'+gradeOf(pct)+'</b></td></tr></table>'+
+      '<p>Position '+positionOf(s)+' in class · Attendance '+s.attPct+'%</p>');
+    openModal("Result card — "+s.name,'<div id="printable">'+inner+'</div>'+cardActions("result-card-"+s.id+".html",doc),null,null,true);
+  },
+  challan:function(id){
+    var s=DB.students.find(function(x){return x.id===id;});
+    var bal=dueOf(s)-s.paid;
+    function copy(label){
+      return '<div class="challan" style="flex:1;min-width:250px"><div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+      '<div><b style="color:#062f36;font-size:17px">School O Pro</b><br><span style="font-size:12px;color:#64757a">'+esc(DB.school.name)+', '+esc(DB.school.city)+'</span></div>'+
+      '<span style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#9a6a00">'+label+'</span></div>'+
+      '<div style="border-top:1.5px solid #062f36;margin:12px 0"></div>'+
+      '<div style="font-size:13.5px;line-height:1.9"><b>'+esc(s.name)+'</b> · '+s.id+'<br>'+classLabel(s)+' · Roll '+s.roll+'<br>'+
+      'Month: <b>December 2026</b> · Due: <b>31 Dec 2026</b><br>'+
+      'Tuition fee: '+pkr(s.fee)+(s.discount?'<br>Discount ('+s.discount+'%): − '+pkr(s.fee-dueOf(s)):'')+
+      (s.paid?'<br>Already paid: − '+pkr(s.paid):'')+
+      '<br><span style="font-size:17px">Payable: <b>'+pkr(bal)+'</b></span></div>'+
+      '<div style="margin-top:12px">'+barcode("CH"+s.id+"DEC")+'</div>'+
+      '<div style="font-size:11px;color:#64757a;margin-top:6px">Challan No. CH-'+s.id+'-DEC26 · No late fee until 31 December</div></div>';
+    }
+    var inner='<div style="display:flex;gap:14px;flex-wrap:wrap">'+copy("BANK COPY")+copy("SCHOOL COPY")+'</div>';
+    var doc=printableDoc("Fee Challan — "+s.name,'<div class="head"><h2 style="margin:0">School O Pro — Fee Challan</h2><p>December 2026 · Due 31 Dec 2026</p></div>'+
+      '<table><tr><th>Student</th><td>'+esc(s.name)+' ('+s.id+')</td></tr><tr><th>Class</th><td>'+classLabel(s)+' · Roll '+s.roll+'</td></tr>'+
+      '<tr><th>Tuition fee</th><td>'+pkr(s.fee)+'</td></tr>'+(s.discount?'<tr><th>Discount</th><td>− '+pkr(s.fee-dueOf(s))+'</td></tr>':'')+
+      (s.paid?'<tr><th>Already paid</th><td>− '+pkr(s.paid)+'</td></tr>':'')+
+      '<tr><th>Payable</th><td><b>'+pkr(bal)+'</b></td></tr></table><p>Challan No. CH-'+s.id+'-DEC26</p>');
+    openModal("Fee challan — "+s.name,'<div id="printable">'+inner+'</div>'+cardActions("challan-"+s.id+".html",doc),null,null,true);
+  },
+  downloadDoc:function(){if(window._lastDoc){downloadFile(window._lastDoc.name,window._lastDoc.html,"text/html");App.toast("Downloaded "+window._lastDoc.name);}},
+  /* Teachers */
+  teaSearch:function(v){state.teaQ=v;render();},
+  addTeacher:function(){
+    var clsOpts=[];for(var c=1;c<=10;c++)clsOpts.push([c,"Class "+c]);
+    openModal("Add a teacher",'<div class="form-grid">'+
+      fld("Full name",inp("t-name","","text","required placeholder=\"Mrs. / Mr. / Miss …\""))+
+      fld("Subject",sel("t-subject",SUBJECTS.concat(["Physical Education"]),"English"))+
+      fld("Class teacher of",sel("t-cls",clsOpts,1))+
+      fld("Section",sel("t-sec",["A","B"],"A"))+
+      fld("Qualification",sel("t-qual",["M.A","M.Sc","B.Ed","M.Phil","B.S (Hons)"],"M.A"))+
+      fld("Monthly salary (Rs)",inp("t-salary",65000,"number","min=\"0\" step=\"1000\""))+
+      fld("Phone",inp("t-phone","","tel","placeholder=\"03xx-xxxxxxx\""))+
+      fld("Experience (years)",inp("t-exp",3,"number","min=\"0\""))+'</div>',
+      "Add teacher",function(){
+        var t={id:"T"+(DB.teachers.length+1),name:$("t-name").value.trim(),subject:$("t-subject").value,
+          cls:+$("t-cls").value,sec:$("t-sec").value,qual:$("t-qual").value,salary:+$("t-salary").value||0,
+          phone:$("t-phone").value.trim()||"03xx-0000000",exp:+$("t-exp").value||0,paid:false};
+        DB.teachers.push(t);App.closeModal();render();App.toast(t.name+" added to staff");
+      });
+  },
+  /* Classes shortcuts */
+  classStudents:function(c,sec){state.stuCls=c;state.stuSec=sec;state.stuQ="";App.go("students");},
+  classAttendance:function(c,sec){state.attCls=c;state.attSec=sec;App.go("attendance");},
+  classTimetable:function(c){state.ttCls=c;App.go("timetable");},
+  /* Attendance */
+  attCls:function(v){state.attCls=+v;render();},
+  attSec:function(v){state.attSec=v;render();},
+  markAtt:function(id,v){var s=DB.students.find(function(x){return x.id===id;});s.att=v;render();},
+  markAllPresent:function(){
+    DB.students.filter(function(s){return s.cls===state.attCls&&(state.attSec==="all"||s.sec===state.attSec);})
+      .forEach(function(s){s.att="P";});
+    render();App.toast("Class "+state.attCls+" marked present");
+  },
+  /* Exams */
+  examCls:function(v){state.examCls=+v;render();},
+  examSubject:function(v){state.examSubject=v;render();},
+  setMark:function(id,v){
+    var s=DB.students.find(function(x){return x.id===id;});
+    s.marks[state.examSubject]=Math.max(0,Math.min(100,+v||0));
+    render();App.toast(s.name+": "+state.examSubject+" = "+s.marks[state.examSubject]+" ("+gradeOf(s.marks[state.examSubject])+")");
+  },
+  /* Fees */
+  feeSearch:function(v){state.feeQ=v;render();},
+  feeStatusFilter:function(v){state.feeStatus=v;render();},
+  setFeeBand:function(i,v){
+    var band=DB.feeBands[i];band.amount=Math.max(0,+v||0);
+    DB.students.forEach(function(s){if(s.cls>=band.from&&s.cls<=band.to)s.fee=band.amount;});
+    render();App.toast(band.label+" fee set to "+pkr(band.amount));
+  },
+  recordPayment:function(id){
+    var s=DB.students.find(function(x){return x.id===id;});
+    var bal=dueOf(s)-s.paid;
+    openModal("Collect fee — "+s.name,
+      '<p class="muted" style="margin-top:0">'+classLabel(s)+' · Balance <b style="color:var(--ink)">'+pkr(bal)+'</b> of '+pkr(dueOf(s))+' for December.</p>'+
+      '<div class="form-grid">'+fld("Amount received (Rs)",inp("p-amount",bal,"number","min=\"1\" max=\""+bal+"\""))+
+      fld("Method",sel("p-method",["Cash","Bank transfer","JazzCash","EasyPaisa","Card"],"Cash"))+'</div>',
+      "Record payment",function(){
+        var amt=Math.min(bal,Math.max(0,+$("p-amount").value||0));
+        var method=$("p-method").value;
+        s.paid+=amt;App.closeModal();render();
+        App.toast(pkr(amt)+" received from "+s.name+" via "+method);
+      });
+  },
+  exportFees:function(){
+    var rows=[["ID","Name","Class","Section","Monthly fee","Discount %","Due","Paid","Balance","Status"]];
+    DB.students.forEach(function(s){rows.push([s.id,s.name,s.cls,s.sec,s.fee,s.discount,dueOf(s),s.paid,dueOf(s)-s.paid,feeStatus(s)]);});
+    downloadFile("school-o-pro-fees-december.csv",rows.map(function(r){return r.map(csvEscape).join(",");}).join("\n"),"text/csv");
+    App.toast("Fees CSV downloaded");
+  },
+  /* Timetable */
+  ttCls:function(v){state.ttCls=+v;render();},
+  editPeriod:function(cls,day,p){
+    var cell=DB.timetable[cls][day][p];
+    var dayNames={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday"};
+    openModal("Class "+cls+" · "+dayNames[day]+" · Period "+(p+1),
+      '<div class="form-grid">'+fld("Subject",sel("tt-subject",SUBJECTS,cell.subject))+
+      fld("Teacher",sel("tt-teacher",DB.teachers.map(function(t){return[t.id,t.name+" ("+t.subject+")"];}),cell.teacherId))+'</div>'+
+      '<div id="tt-warn"></div>',
+      "Save period",function(){
+        var teacherId=$("tt-teacher").value,subject=$("tt-subject").value,clash=null;
+        for(var c=1;c<=10;c++){
+          if(c===cls)continue;
+          if(DB.timetable[c][day][p].teacherId===teacherId){clash=c;break;}
+        }
+        if(clash){
+          $("tt-warn").innerHTML='<div style="display:flex;gap:9px;align-items:flex-start;background:rgba(214,69,69,.1);color:var(--red);border-radius:12px;padding:12px 14px;margin-top:16px;font-weight:700;font-size:13.5px">'+
+            icon("alert",18)+'<span>Clash: '+esc(teacherName(teacherId))+' already teaches Class '+clash+' at this time. Pick another teacher.</span></div>';
+          return;
+        }
+        cell.subject=subject;cell.teacherId=teacherId;
+        App.closeModal();render();App.toast("Timetable updated — no clashes");
+      });
+  },
+  /* Library */
+  bookSearch:function(v){state.bookQ=v;render();},
+  addBook:function(){
+    openModal("Add a book",'<div class="form-grid">'+
+      fld("Title",inp("b-title","","text","required"))+
+      fld("Author",inp("b-author","","text","required"))+
+      fld("Category",sel("b-cat",["Fiction","Textbook","Urdu Literature","Science","Reference","Children","Self Growth","Biography","Islamiat"],"Fiction"))+
+      fld("Copies",inp("b-copies",3,"number","min=\"1\""))+'</div>',
+      "Add book",function(){
+        DB.books.unshift({id:"B"+Date.now(),title:$("b-title").value.trim(),author:$("b-author").value.trim(),
+          cat:$("b-cat").value,copies:Math.max(1,+$("b-copies").value||1),issued:0,issuedTo:""});
+        App.closeModal();render();App.toast("Book added to catalogue");
+      });
+  },
+  issueBook:function(id){
+    var b=DB.books.find(function(x){return x.id===id;});
+    var opts=DB.students.slice().sort(function(a,b2){return a.name.localeCompare(b2.name);})
+      .map(function(s){return[s.id,s.name+" — "+classLabel(s)];});
+    openModal("Issue “"+b.title+"”",fld("Issue to student",sel("issue-student",opts,opts[0][0]))+
+      '<p class="small muted" style="margin:12px 0 0">Due back in 14 days. '+(b.copies-b.issued)+' of '+b.copies+' copies on the shelf.</p>',
+      "Issue book",function(){
+        var s=DB.students.find(function(x){return x.id===$("issue-student").value;});
+        b.issued++;b.issuedTo=s.name;App.closeModal();render();
+        App.toast("“"+b.title+"” issued to "+s.name);
+      });
+  },
+  returnBook:function(id){
+    var b=DB.books.find(function(x){return x.id===id;});
+    if(b.issued>0)b.issued--;
+    if(b.issued===0)b.issuedTo="";
+    render();App.toast("“"+b.title+"” returned to shelf");
+  },
+  /* Transport */
+  routeStudents:function(id){
+    var r=DB.routes.find(function(x){return x.id===id;});
+    var kids=DB.students.filter(function(s){return s.route===id;});
+    $("drawer").innerHTML='<div style="display:flex;align-items:center;gap:10px"><h3 style="font-size:19px">'+esc(r.name)+'</h3>'+
+      '<button class="icon-btn x" onclick="App.closeDrawer()" aria-label="Close">'+icon("x",17)+'</button></div>'+
+      '<p class="muted small">'+esc(r.area)+' · Driver '+esc(r.driver)+' · '+esc(r.vehicle)+'</p>'+
+      '<p><span class="pill blue">'+kids.length+' riders</span> <span class="pill amber">'+pkr(r.fee)+'/month</span></p>'+
+      (kids.length?kids.map(function(s){
+        return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)">'+personCell(s.name,classLabel(s))+
+        '<span class="spacer"></span><button class="btn sm danger" onclick="App.removeRider(\''+s.id+'\','+id+')">Remove</button></div>';
+      }).join(""):'<div class="empty"><b>No riders yet</b>Assign students from the route card.</div>');
+    $("drawer").classList.add("open");$("overlay").classList.add("open");
+  },
+  removeRider:function(studentId,routeId){
+    var s=DB.students.find(function(x){return x.id===studentId;});s.route=0;
+    render();App.routeStudents(routeId);App.toast(s.name+" removed from route");
+  },
+  assignRoute:function(id){
+    var r=DB.routes.find(function(x){return x.id===id;});
+    var opts=DB.students.slice().sort(function(a,b){return a.name.localeCompare(b.name);})
+      .map(function(s){return[s.id,s.name+" — "+classLabel(s)+(s.route?" (Route "+s.route+")":"")];});
+    openModal("Assign to "+r.name,fld("Student",sel("assign-student",opts,opts[0][0]))+
+      '<p class="small muted" style="margin:12px 0 0">Fare '+pkr(r.fee)+'/month will apply from next month.</p>',
+      "Assign student",function(){
+        var s=DB.students.find(function(x){return x.id===$("assign-student").value;});
+        s.route=id;App.closeModal();render();App.toast(s.name+" assigned to "+r.name);
+      });
+  },
+  /* Notices */
+  noticeSearch:function(v){state.noticeQ=v;render();},
+  addNotice:function(){
+    openModal("Post a notice",'<div class="form-grid">'+
+      fld("Title",inp("n-title","","text","required placeholder=\"e.g. Sports day on Friday\""))+
+      fld("Category",sel("n-tag",["General","Fees","Event","Meeting","Holiday","Library","Exams"],"General"))+'</div>'+
+      '<div style="margin-top:14px">'+fld("Message",'<textarea class="input" id="n-body" rows="4" required placeholder="Write the announcement for parents and students…"></textarea>')+'</div>',
+      "Post notice",function(){
+        DB.notices.unshift({id:Date.now(),title:$("n-title").value.trim(),body:$("n-body").value.trim(),
+          tag:$("n-tag").value,date:new Date().toISOString().slice(0,10)});
+        App.closeModal();state.view="notices";render();App.toast("Notice posted for parents & students");
+      });
+  },
+  deleteNotice:function(id){
+    DB.notices=DB.notices.filter(function(n){return n.id!==id;});
+    render();App.toast("Notice deleted",true);
+  },
+  /* Finance */
+  addExpense:function(){
+    openModal("Add an expense",'<div class="form-grid">'+
+      fld("Description",inp("e-label","","text","required placeholder=\"e.g. Generator fuel\""))+
+      fld("Category",sel("e-cat",["Utilities","Academics","Transport","Maintenance","Activities","Office"],"Utilities"))+
+      fld("Amount (Rs)",inp("e-amount",10000,"number","min=\"1\" step=\"100\""))+
+      fld("Date",inp("e-date",new Date().toISOString().slice(0,10),"date"))+'</div>',
+      "Add expense",function(){
+        DB.expenses.unshift({id:Date.now(),label:$("e-label").value.trim(),cat:$("e-cat").value,
+          amount:Math.max(0,+$("e-amount").value||0),date:$("e-date").value});
+        App.closeModal();render();App.toast("Expense recorded");
+      });
+  },
+  paySalary:function(id){
+    var t=DB.teachers.find(function(x){return x.id===id;});t.paid=true;
+    render();App.toast(pkr(t.salary)+" salary paid to "+t.name);
+  },
+  /* Settings & portal */
+  saveSettings:function(){
+    DB.school.name=$("set-name").value.trim()||DB.school.name;
+    DB.school.city=$("set-city").value.trim()||DB.school.city;
+    DB.school.session=$("set-session").value.trim()||DB.school.session;
+    $("brand-sub").textContent=DB.school.name;
+    render();App.toast("School profile saved");
+  },
+  resetData:function(){
+    openModal("Reset demo data?",'<p class="muted">Students, fees, attendance and edits return to the original December seed data.</p>',"Reset everything",function(){
+      seed();state.portalStudent=null;App.closeModal();render();App.toast("Data reset to December seed");
+    });
+  },
+  portalPick:function(id){state.portalStudent=id;render();}
+};
+
+/* ============ Render ============ */
+var VIEWS={dashboard:viewDashboard,students:viewStudents,teachers:viewTeachers,classes:viewClasses,
+  attendance:viewAttendance,exams:viewExams,fees:viewFees,timetable:viewTimetable,library:viewLibrary,
+  transport:viewTransport,notices:viewNotices,finance:viewFinance,settings:viewSettings,
+  portal:viewPortal,myday:viewMyDay};
+function renderNav(){
+  var html="";
+  NAV.forEach(function(group){
+    var items=group.items.filter(function(i){return i.roles.includes(state.role);});
+    if(!items.length)return;
+    html+='<div class="nav-label">'+group.group+'</div>';
+    items.forEach(function(i){
+      html+='<button class="'+(state.view===i.id?"active":"")+'" onclick="App.go(\''+i.id+'\')">'+icon(i.icon,19)+i.label+
+        (i.badge?'<span class="badge">'+i.badge()+'</span>':'')+'</button>';
+    });
+  });
+  $("nav").innerHTML=html;
+}
+function render(){
+  var ae=document.activeElement;
+  var focusPh=ae&&ae.tagName==="INPUT"&&ae.placeholder?ae.placeholder:null;
+  var selStart=ae&&ae.selectionStart;
+  renderNav();
+  var t=TITLES[state.view]||["School O Pro",""];
+  $("page-title").textContent=t[0];
+  var today=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("page-sub").textContent=t[1]+" · "+today;
+  $("view").innerHTML=(VIEWS[state.view]||viewDashboard)();
+  if(focusPh){
+    var el=document.querySelector('input[placeholder="'+focusPh.replace(/"/g,'')+'"]');
+    if(el){el.focus();try{el.setSelectionRange(selStart,selStart);}catch(e){}}
+  }
+}
+
+/* ============ Init ============ */
+$("brand-mark").innerHTML=icon("cap",24);
+$("hamb-btn").innerHTML=icon("menu",19);
+$("search-ic").innerHTML=icon("search",16);
+$("theme-btn").innerHTML=icon("moon",18);
+if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){
+  state.dark=true;document.body.classList.add("dark");$("theme-btn").innerHTML=icon("sun",18);
+}
+$("cmdk-input").addEventListener("input",function(){App.searchResults(this.value);});
+$("cmdk").addEventListener("click",function(e){if(e.target===this)App.closeSearch();});
+$("modal").addEventListener("click",function(e){if(e.target===this)App.closeModal();});
+document.addEventListener("keydown",function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();App.openSearch();}
+  if(e.key==="Escape"){App.closeSearch();App.closeModal();App.closeDrawer();App.closeSidebar();}
+});
+render();
+</script>
+</body>
+</html>
